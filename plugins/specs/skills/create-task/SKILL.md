@@ -7,9 +7,9 @@ description: Author a new task (TASK-NNNN) inside its feature folder docs/featur
 
 Author one or more `TASK-NNNN` files inside the feature's own folder,
 `docs/features/FEAT-NNNN-kebab-title/`. A task is the **smallest
-traceable unit of work** — a small, self-contained change committed straight to `trunk`
-(trunk-based development, no long-lived branches or PRs). Tasks live on the filesystem, not on
-GitHub.
+traceable unit of work** — a small, self-contained change that lands on `trunk` quickly
+(trunk-based development, no long-lived branches: committed straight to `trunk`, or through a
+short-lived branch and pull request). Tasks live on the filesystem, not on GitHub.
 
 ## Before you write
 

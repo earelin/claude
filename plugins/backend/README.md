@@ -5,9 +5,9 @@ branch (or a pull request).
 
 - **Agent** — `code-reviewer`, a principal-level reviewer for backend code changes in any
   language or framework. It scopes the diff, reads the project conventions, scores every
-  issue for confidence, and reports only high-confidence findings (correctness & business
-  logic, architecture & boundaries, data & transactions, concurrency & scaling, security,
-  API contract & testing). Read-only — it never edits files.
+  issue for confidence, and reports every finding with its score, grouped by severity
+  (correctness & business logic, architecture & boundaries, data & transactions, concurrency
+  & scaling, security, API contract & testing). Read-only — it never edits files.
 - **Skill** — `backend-refactoring`, a principal backend engineer that iteratively improves the
   internal structure of the code the current branch (or a PR) adds or modifies over small,
   behaviour-preserving passes. It keeps the public API, data contract, and query semantics
@@ -46,15 +46,16 @@ docs/checkout.feature", or "run the backend development workflow for: …" to in
 unblocked backend task and stops after it. It is a full workflow with several review runs, not
 a tool for quick edits or small fixes.
 
-Each task is built on a working branch and ends in a draft pull request. That differs from the
-`specs` plugin's `create-task` skill, which describes tasks as committed straight to `trunk`
-with no pull requests.
+Each task is built on a short-lived working branch and ends in a draft pull request.
 
 Run it in an interactive session. In a non-interactive run (`claude -p`) nobody can confirm the
 push, so no pull request is opened and the branch is left ready. Such a run also needs
 permission to edit files and to run git and the project's tests, and should raise
 `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` (10 minutes by default, `0` for no cap): a review can
 take longer than that, and background subagents still running at the cap are stopped.
+In `dontAsk` mode a read outside the working directory is denied, which can include the
+skill's own supporting files: if the skill stops because it cannot read one, add the plugin's
+directory to the session (`--add-dir`).
 
 ## Structure
 

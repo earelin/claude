@@ -53,7 +53,7 @@ The `specs`, `architecture`, `backend`, `frontend`, and `devops` manifests decla
 - **Agent definitions** (`agents/*.md`) have YAML frontmatter (`name`, `description`, `tools`,
   and optionally `model`/`color`/`modelTier`/`permissionMode`) followed by a system prompt.
   `backend`, `frontend`, and `devops` share a deliberately parallel `code-reviewer` agent
-  (read-only, scores each issue 0–100 and reports only findings ≥ 26). When editing one
+  (read-only, scores each issue 0–100 and reports every finding with its score). When editing one
   plugin's `code-reviewer`, keep its counterparts in the sibling plugins in sync; they differ
   only in server-side vs. client-side vs. delivery-path framing.
 - **The `*-refactoring` skills** (`backend-refactoring`, `frontend-refactoring`,

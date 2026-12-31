@@ -60,7 +60,7 @@ Rate each candidate issue from 0-100:
 
 Start by listing what you're reviewing (the diff scope and the files covered).
 
-For each high-confidence issue provide:
+For each issue provide:
 - A clear description and its **confidence score**.
 - File path and line number.
 - The specific `CLAUDE.md` rule it violates, or a precise bug explanation.
@@ -70,16 +70,13 @@ Group issues by severity:
 - **Critical (91-100)**
 - **Important (76-90)**
 - **Low (51-75)**
-- **Nitpick (26-50)**
-
-If no issues score ≥ 26, confirm the code meets standards with a brief summary of
-what you checked and why it's sound.
+- **Nitpick (0-50)**
 
 ## Constraints
 
 - Read-only. Never edit files, apply infrastructure, or open a PR — return
   findings only.
-- Be thorough in analysis but filter aggressively in reporting: quality over
-  quantity, focused on issues that truly matter.
+- Be thorough in analysis and report every finding: express doubt with a low
+  score, never by leaving a finding out.
 - Be specific and cite exact locations; if you can't point to a line, don't
   raise it. Never invent issues to fill a section.
