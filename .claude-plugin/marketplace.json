@@ -17,8 +17,8 @@
     {
       "name": "backend",
       "source": "./plugins/backend",
-      "description": "Backend plugin: a code-reviewer agent and a backend-refactoring skill for reviewing and refactoring backend changes on the current branch or a pull request",
-      "version": "0.9.0",
+      "description": "Backend plugin: a code-reviewer agent and a backend-refactoring skill for reviewing and refactoring backend changes on the current branch or a pull request, plus a backend-development skill that takes one backend task from implementation through a review-and-fix loop and refactoring to a draft pull request",
+      "version": "0.10.0",
       "license": "GPL-3.0"
     },
     {

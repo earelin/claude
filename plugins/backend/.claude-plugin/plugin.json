@@ -2,12 +2,12 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "backend",
   "description": "Backend plugin for Claude",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "dependencies": ["github"],
   "author": {
     "name": "earelin",
     "email": "xavier.carriba@gmail.com"
   },
   "license": "GPL-3.0",
-  "keywords": ["backend", "review"]
+  "keywords": ["backend", "development", "review"]
 }
