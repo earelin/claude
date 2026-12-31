@@ -65,9 +65,15 @@ The `specs`, `architecture`, `backend`, `frontend`, and `devops` manifests decla
   task, loops the `backend:code-reviewer` agent and fixes its findings, then invokes
   `backend-refactoring` and `github-pr-create`. It hands those components an explicit scope
   (a base commit recorded at the start) instead of relying on their default diffs, and its
-  stop rule reads the reviewer's score bands (Critical/Important = ≥ 76). When the reviewer's
-  output format or bands, or the inputs of either skill, change, update its briefs to match.
-  It has no `frontend`/`devops` counterpart yet.
+  stop rule reads the reviewer's score bands (findings count from 26 up; Critical/Important =
+  ≥ 76). When the reviewer's output format or bands, or the inputs of either skill, change,
+  update its briefs to match. Its runs are long enough to be compacted, and only the first
+  5,000 tokens of a skill survive that, so its `SKILL.md` holds just the standing rules and
+  the loop and is kept well under the cap (about 4,100 tokens as loaded; this Markdown runs
+  near 3 characters per token, so measure after editing rather than estimating). What is
+  needed at one point only lives beside it in `starting.md`, `reviewer-brief.md` and
+  `closing.md`, read on demand, and run state lives in an on-disk ledger. It has no
+  `frontend`/`devops` counterpart yet.
 - **GitHub skills** (`plugins/github/skills/github-*`) wrap `gh` CLI workflows. They share
   precondition patterns: confirm wording before anything outward-facing (PRs, issues,
   comments), never open a PR from the default branch, and accept a PR/issue number, URL, or

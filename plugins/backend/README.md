@@ -20,7 +20,10 @@ branch (or a pull request).
   back clean or two consecutive rounds are minimal (no Critical/Important finding and nothing
   related to the last change), capped at five rounds. It then runs `backend-refactoring` over
   the change set, reports open issues, pending decisions, and observations on the design and
-  the implementation, and opens a draft PR. Nothing is pushed before that last step.
+  the implementation, and opens a draft PR. Nothing is pushed before that last step, and it
+  asks for confirmation before pushing. During a run it keeps its working state in a
+  self-ignoring `.backend-development/` folder at the repository root, so a long run survives
+  context compaction and an unfinished task can be resumed.
 
 ## Install
 
@@ -35,9 +38,10 @@ Ask Claude to "review the backend changes on this branch" (or "review this backe
 request") to invoke the `code-reviewer` agent, or "refactor the backend code of this branch"
 to invoke the `backend-refactoring` skill.
 
-Ask Claude to "develop FEAT-0042", "implement TASK-0003 of FEAT-0042", or "implement this
-backend change: …" to invoke the `backend-development` skill. Each run builds one task: given
-a feature, it picks the next unblocked backend task and stops after it.
+Ask Claude to "develop FEAT-0042", "implement TASK-0003 of FEAT-0042", or "run the backend
+development workflow for: …" to invoke the `backend-development` skill. Each run builds one
+task: given a feature, it picks the next unblocked backend task and stops after it. It is a
+full workflow with several review runs, not a tool for quick edits or small fixes.
 
 ## Structure
 
@@ -49,7 +53,10 @@ backend/
 │   └── code-reviewer.md     # read-only backend reviewer
 └── skills/
     ├── backend-development/
-    │   └── SKILL.md         # implement → review/fix loop → refactor → draft PR
+    │   ├── SKILL.md         # standing rules, implementation, review/fix loop, refactor
+    │   ├── starting.md      # Phases 1–2: resolve the unit of work, baseline
+    │   ├── reviewer-brief.md  # the brief sent to code-reviewer each round
+    │   └── closing.md       # Phases 6–7: report and draft PR
     └── backend-refactoring/
         └── SKILL.md         # behaviour-preserving backend refactorer
 ```
