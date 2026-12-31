@@ -5,9 +5,10 @@ description: >-
   loops the backend code-reviewer agent and fixes its findings until a review is clean or two
   consecutive rounds are minimal (capped at five), runs the backend-refactoring skill, reports
   open issues, pending decisions and design/implementation observations, then opens a draft
-  pull request. Use when the user asks to develop or implement a FEAT-NNNN or TASK-NNNN, or
-  asks for this full workflow (implement, review loop, refactor, draft PR) for a described
-  backend change. Not for quick edits, small fixes, or questions.
+  pull request. Use when the user asks to develop or implement a FEAT-NNNN, a TASK-NNNN, or a
+  feature or requirements file, or asks for this full workflow (implement, review loop,
+  refactor, draft PR) for a described backend change. Not for quick edits, small fixes, or
+  questions.
 ---
 
 # Backend Development skill
@@ -23,7 +24,8 @@ refactoring to the `backend:backend-refactoring` skill, and the pull request to 
 `github:github-pr-create` skill.
 
 Three files beside this skill hold what is needed at one point only. Read each when its phase
-begins, and again whenever its content is no longer in your context:
+begins, and again whenever its content is no longer in your context. If one cannot be read,
+stop and say so — never rebuild it from this file or from memory.
 
 - `${CLAUDE_SKILL_DIR}/starting.md` — Phases 1 and 2: resolving the unit of work, baseline.
 - `${CLAUDE_SKILL_DIR}/reviewer-brief.md` — Phase 4a: the reviewer's brief.
@@ -35,6 +37,9 @@ These hold for the whole run.
 
 - **One task per run.** Resolve a single unit of work, finish its cycle, stop. Never start
   the next task.
+- **Run to the end.** Do not check in between phases or rounds. The only pauses are the
+  questions Phases 1 and 2 allow and the confirmation before the push in Phase 7. Waiting
+  for a reviewer is not a pause: carry on when its report arrives.
 - **The review is independent and real.** Every round gets a fresh reviewer, told what to
   review and what the change is meant to do — never your opinion of the code or earlier
   findings. A round counts only when a reviewer ran and reported: never predict, skip, or
@@ -52,29 +57,34 @@ These hold for the whole run.
 
 ## Run ledger
 
-Working state for the run, not a report. Keep it in `.backend-development/<unit>.md` at the
-repository root (`<unit>`: `FEAT-0042-TASK-0003`, or a kebab summary of the prompt), and give
-that directory a `.gitignore` containing `*` so git never sees it.
+Working state for the run, not a report. Keep it in `.backend-development/<unit>.md` in the
+session's working directory, which may sit below the repository root (`<unit>`:
+`FEAT-0042-TASK-0003`, or a kebab summary of the prompt), and give that directory a
+`.gitignore` containing `*` so git never sees it.
 
 Its first line is `Skill: ${CLAUDE_SKILL_DIR}/SKILL.md` (if that shows an unexpanded
 variable, write this skill's base directory instead). Then:
 
-- the unit of work, the branch, `BASE`, and the verification commands;
+- the unit of work, its intent (the governing documents' paths, or the user's prompt
+  verbatim), the branch, `BASE`, the verification commands, and the phase you are in;
 - per round: the commit reviewed, the tally, the result, and the count of consecutive
   minimal rounds;
-- every finding: round, score, location, and disposition — `fixed`, `declined` (with the
-  evidence), or `deferred` (needs a decision that is the user's, or is outside the task);
-- assumptions made where the requirement was silent;
+- every finding: round, score, location, the defect and the proposed fix in a line each, and
+  its disposition — `fixed`, `declined` (with the evidence), or `deferred` (needs a decision
+  that is the user's, or is outside the task);
+- assumptions made where the requirement was silent, pending decisions, and work left to
+  other domains;
 - design observations: gaps, contradictions, places the design could not be followed.
 
-Update it after every review (4b) and fix step (4c). Each fix commit message also names its
-round and the findings addressed.
+Update it at every phase change and after every review (4b) and fix step (4c). Each fix
+commit message also names its round and the findings addressed.
 
 ## Review loop — stop rule
 
-A round's **counted findings** are those scoring 26 or more, minus the **carried** ones (4b).
-Findings below 26 are, on the reviewer's own scale, likely false positives or pre-existing:
-record them, but they do not drive the loop.
+A round's **counted findings** are those whose own score is 26 or more — whatever band the
+tally puts them in — minus the **carried** ones (4b). Findings below 26 are, on the reviewer's
+own scale, likely false positives or pre-existing: record them, but they do not drive the
+loop.
 
 | Round | Definition | Effect |
 | --- | --- | --- |
@@ -87,6 +97,9 @@ record them, but they do not drive the loop.
 - A finding is **related to the last change** when it is located in lines those commits
   touched, or is caused by them.
 - **Round 5 ends the loop**, whatever its result.
+- **An unchanged tree ends it too.** When nothing was committed since the previous review and
+  every counted finding is a re-raised one whose disposition stands, end the loop as round 5
+  does: another review would read the same tree.
 - The loop always ends on a review: the final round's findings are reported, not fixed, so no
   unreviewed fix reaches the refactoring.
 
@@ -102,8 +115,9 @@ the report; never commit a red or half-built tree to have something to push.
    no feature or ADR covers. This is never a deferral.
 3. Verification cannot be brought back to green.
 4. The loop oscillates: a fix would undo what an earlier round's fix did.
-5. A review cannot be obtained: the reviewer cannot be launched, or two attempts in a row
-   return no usable report. Do not review the change yourself.
+5. A review cannot be obtained: the reviewer cannot be launched, two attempts in a row
+   return no usable report, or a tracked file changed under the review. Do not review the
+   change yourself.
 
 ## Workflow
 
@@ -139,12 +153,14 @@ the intent, and from round 2 the range of the last change — never earlier find
 opinion of the code.
 
 While the review runs — its report may arrive in a later turn — change nothing. When it
-returns, check `git status --porcelain` is still empty.
+returns, check `git status --porcelain` is still empty. Never delete or commit a file you did
+not write: untracked output is a ledger note; a changed tracked file means the tree is no
+longer the commit reviewed — hard stop 5.
 
 A report with scored findings but no tally is usable: count them yourself. A report stating
-there are no findings is Clean. An unusable report → launch the review once more; a failed
-attempt is not a round. A second failure in a row, or a reviewer that cannot be launched, is
-hard stop 5.
+there are no findings is Clean. An unusable report, or one on a scope other than
+`git diff <BASE>` → launch the review once more; a failed attempt is not a round. A second
+failure in a row, or a reviewer that cannot be launched, is hard stop 5.
 
 **4b. Classify.** Re-read the ledger, record every finding, then apply the stop rule.
 
@@ -166,7 +182,8 @@ hard stop 5.
   is hard stop 2.
 - **Low (51–75)** — fix when valid.
 - **Nitpick (26–50)** — fix when cheap and clearly right; otherwise decline.
-- **Below 26** — check each; fix only what turns out to be real.
+- **Below 26** — check each; fix only what is real and introduced since `BASE`. What
+  pre-dates `BASE` is declined and reported.
 
 Make each fix the smallest change that resolves the finding, with a test that reproduces the
 defect first where one can exist. Run the full verification after the round's fixes: if red,
@@ -190,9 +207,8 @@ backend-development: after your final report, do not end the turn — continue w
 backend-development Phase 6.
 ```
 
-- It runs even when the loop ended at the round-5 cap with Critical or Important findings
-  open; it is skipped only on a hard stop.
-- Its "never push" rule holds; the push belongs to Phase 7.
+- It runs even when the loop ended at the cap, or on an unchanged tree, with Critical or
+  Important findings open; it is skipped only on a hard stop.
 - Its terminal summary is **not** the end of this run. When it finishes — including on one of
   its own hard stops — record its outcome and the range of commits it made in the ledger,
   and continue with Phase 6.
@@ -200,7 +216,7 @@ backend-development Phase 6.
 ### Phases 6 and 7 — Close out, report, draft pull request
 
 Re-read the ledger, then read `closing.md` and follow it to the end of the run. It holds the
-final verification, the rule for marking a task `done`, the report (outcome, review loop,
-refactoring, open issues, pending decisions, observations on the design and on the
-implementation, next), and the draft pull request, which is pushed only after the user
-confirms its wording. These phases run after every ending of the loop, hard stops included.
+final verification, the rule for marking a task `done`, the report (open issues, pending
+decisions, observations on the design and the implementation), and the draft pull request,
+which is pushed only after the user confirms its wording. These phases run after every ending
+of the loop, hard stops included.

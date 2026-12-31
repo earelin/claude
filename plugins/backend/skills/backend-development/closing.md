@@ -9,9 +9,10 @@ Re-read the ledger. Run the full verification once more. Re-locate every open fi
 `HEAD` — the refactoring may have moved the code.
 
 A finding is **open** when it was raised in the final round (those are never fixed) or is
-`deferred`. If the unit is a task file, set its `status:` to `done` only when every
-acceptance criterion is met, verification is green, and no open finding scores ≥ 76;
-otherwise leave its status alone. Commit the status change, if any.
+`deferred`. If the unit is a task file, set its `status:` to `done` only when all four hold:
+the loop ended on a review, not on a hard stop; every acceptance criterion is met;
+verification is green; and no open finding scores ≥ 76. Otherwise leave its status alone — a
+change nobody reviewed is never `done`. Commit the status change, if any.
 
 Then print the report **as a summary in the terminal**, not to a file. A section with nothing
 in it says "None", so the reader can tell "nothing to report" from "not checked".
@@ -49,16 +50,26 @@ them as not covered by this run's review.
 Before anything is pushed, show what will go out and wait for confirmation — a pull request
 is outward-facing:
 
-1. **The branch already has an open pull request** (check with `gh pr view`) → show the
-   commits to push and the section you will append to its body. On confirmation, push, then
-   update the body (`gh pr edit --body-file -` with the existing body plus the new section).
-   If it is not a draft, say so and leave that alone. Never open a second pull request.
+1. **The branch already has an open pull request** (`gh pr view --json url,state,isDraft`;
+   a merged or closed one does not count) → show the commits to push and the section you
+   will append to its body. On confirmation, push, then update the body
+   (`gh pr edit --body-file -` with the existing body plus the new section). If it is not a
+   draft, say so and leave that alone. Never open a second pull request.
 2. **Otherwise** → show the title (the unit of work, in the project's commit/PR style) and
-   the body. On confirmation, use the `github:github-pr-create` skill to push and open the
-   pull request with `--draft`, passing the body on stdin (`--body-file -`).
+   the body. On confirmation, invoke the `github:github-pr-create` skill to push and open
+   the pull request, with the arguments below and the body on stdin (`--body-file -`):
+
+   ```
+   Open a draft pull request (--draft) for the current branch, titled: <title>
+   The user has already confirmed the title and body — do not ask again. You are Phase 7 of
+   backend-development: after you report the URL, do not end the turn — return to
+   backend-development Phase 7.
+   ```
+
 3. **No pull request** — nobody can be asked (a non-interactive run), the user declines,
    there is no remote, or `gh` is not authenticated → push nothing. Say the pull request was
    not created and why, and leave the branch ready.
 
-Finally, delete the ledger file — unless the unit is a task left `in-progress`: keep it for
-the run that resumes it. End the run with the pull request URL.
+Whichever case applied, the run is not over until the ledger is dealt with: delete the ledger
+file — unless the unit is a task left `in-progress`, in which case keep it for the run that
+resumes it. End the run with the pull request URL.

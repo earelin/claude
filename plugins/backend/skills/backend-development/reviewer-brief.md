@@ -10,7 +10,7 @@ your conclusions tends to return them confirmed.
 ```
 Review the backend change set for <unit of work>.
 
-Scope — use this instead of your default merge-base diff:
+Scope — use this instead of your default merge-base diff, and state the scope you reviewed:
   git diff <BASE>        (commits <BASE>..HEAD; the working tree is clean)
 
 Intent — judge correctness against:
@@ -18,8 +18,12 @@ Intent — judge correctness against:
 
 Verification commands for this project: <commands>
 
-Give every finding its confidence score, and end with one line:
-  Tally: critical=<n> important=<n> low=<n> nitpick=<n>
+Leave the .backend-development/ folder unread: it holds the author's working notes and is
+not part of the change.
+
+Give every finding its confidence score, and end with one line. In it, nitpick counts only
+the findings scoring 26-50; those scoring below 26 go in below-26:
+  Tally: critical=<n> important=<n> low=<n> nitpick=<n> below-26=<n>
 ```
 
 ## From round 2, add

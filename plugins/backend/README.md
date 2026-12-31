@@ -14,16 +14,18 @@ branch (or a pull request).
   identical, gates every pass on a known-green safety net, caps at five passes, and prints a
   summary in the terminal.
 - **Skill** — `backend-development`, a principal backend engineer that takes one unit of
-  backend work — the next unblocked backend task of a `FEAT-NNNN`, a `TASK-NNNN`, or a prompt
-  describing what to build — from requirement to a draft pull request. It implements the task
-  with tests, then loops the `code-reviewer` agent and fixes its findings until a review comes
-  back clean or two consecutive rounds are minimal (no Critical/Important finding and nothing
-  related to the last change), capped at five rounds. It then runs `backend-refactoring` over
-  the change set, reports open issues, pending decisions, and observations on the design and
-  the implementation, and opens a draft PR. Nothing is pushed before that last step, and it
-  asks for confirmation before pushing. During a run it keeps its working state in a
-  self-ignoring `.backend-development/` folder at the repository root, so a long run survives
-  context compaction and an unfinished task can be resumed.
+  backend work — the next unblocked backend task of a `FEAT-NNNN`, a `TASK-NNNN`, a feature or
+  requirements file, or a prompt describing what to build — from requirement to a draft pull
+  request. It implements the task with tests, then loops the `code-reviewer` agent and fixes
+  its findings until a review comes back clean or two consecutive rounds are minimal (no
+  Critical/Important finding and nothing related to the last change), capped at five rounds; it
+  also stops early when a review of an unchanged tree only repeats findings it already declined
+  or deferred. It then runs `backend-refactoring` over the change set, reports open issues,
+  pending decisions, and observations on the design and the implementation, and opens a draft
+  PR. Nothing is pushed before that last step, and it asks for confirmation before pushing.
+  During a run it keeps its working state in a self-ignoring `.backend-development/` folder in
+  the session's working directory, so a long run survives context compaction and an unfinished
+  task can be resumed.
 
 ## Install
 
@@ -38,10 +40,11 @@ Ask Claude to "review the backend changes on this branch" (or "review this backe
 request") to invoke the `code-reviewer` agent, or "refactor the backend code of this branch"
 to invoke the `backend-refactoring` skill.
 
-Ask Claude to "develop FEAT-0042", "implement TASK-0003 of FEAT-0042", or "run the backend
-development workflow for: …" to invoke the `backend-development` skill. Each run builds one
-task: given a feature, it picks the next unblocked backend task and stops after it. It is a
-full workflow with several review runs, not a tool for quick edits or small fixes.
+Ask Claude to "develop FEAT-0042", "implement TASK-0003 of FEAT-0042", "implement
+docs/checkout.feature", or "run the backend development workflow for: …" to invoke the
+`backend-development` skill. Each run builds one task: given a feature, it picks the next
+unblocked backend task and stops after it. It is a full workflow with several review runs, not
+a tool for quick edits or small fixes.
 
 ## Structure
 
