@@ -36,16 +36,19 @@ in it says "None", so the reader can tell "nothing to report" from "not checked"
    this branch (it stacks on this pull request) or from the default branch once this one has
    merged.
 
-## Phase 7 — Draft pull request (last step)
+## Phase 7 — Draft pull request
 
-Runs whenever this run produced commits — after the cap, after a hard stop, and when
-verification ended red. Skip it when nothing was committed.
+Runs whenever `BASE..HEAD` holds commits — after the cap, after a hard stop, and when
+verification ended red. Skip it when that range is empty: a commit made before `BASE`, such
+as the documents committed in Phase 2, is not this run's change set and stays local — say so
+in the report.
 
 Re-read the ledger and build this run's pull request text from the Phase 6 report: what was
 built, with links to the task and feature documents; acceptance criteria and their evidence;
-how the review loop ended; open issues; pending decisions; observations. If the branch holds
-commits before `BASE` that are not on the base branch (`git log <base-branch>..<BASE>`), list
-them as not covered by this run's review.
+how the review loop ended; open issues; pending decisions; observations. Name the feature and
+task ids in plain text, not only inside links, so a later run's search for them finds this
+pull request. If the branch holds commits before `BASE` that are not on the base branch
+(`git log <base-branch>..<BASE>`), list them as not covered by this run's review.
 
 Before anything is pushed, show what will go out and wait for confirmation — a pull request
 is outward-facing:
@@ -63,13 +66,16 @@ is outward-facing:
    Open a draft pull request (--draft) for the current branch, titled: <title>
    The user has already confirmed the title and body — do not ask again. You are Phase 7 of
    backend-development: after you report the URL, do not end the turn — return to
-   backend-development Phase 7.
+   backend-development and close the run.
    ```
 
 3. **No pull request** — nobody can be asked (a non-interactive run), the user declines,
    there is no remote, or `gh` is not authenticated → push nothing. Say the pull request was
    not created and why, and leave the branch ready.
 
-Whichever case applied, the run is not over until the ledger is dealt with: delete the ledger
-file — unless the unit is a task left `in-progress`, in which case keep it for the run that
-resumes it. End the run with the pull request URL.
+## Closing the run — the ledger
+
+This comes after Phase 7 whichever of its cases applied, and instead of Phase 7 when it was
+skipped: the run is not over until the ledger is dealt with. Delete the ledger file — unless
+the unit is a task left `in-progress`, in which case keep it for the run that resumes it.
+Then end the run with the pull request URL, or with the reason there is none.

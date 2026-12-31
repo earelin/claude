@@ -46,6 +46,16 @@ docs/checkout.feature", or "run the backend development workflow for: …" to in
 unblocked backend task and stops after it. It is a full workflow with several review runs, not
 a tool for quick edits or small fixes.
 
+Each task is built on a working branch and ends in a draft pull request. That differs from the
+`specs` plugin's `create-task` skill, which describes tasks as committed straight to `trunk`
+with no pull requests.
+
+Run it in an interactive session. In a non-interactive run (`claude -p`) nobody can confirm the
+push, so no pull request is opened and the branch is left ready. Such a run also needs
+permission to edit files and to run git and the project's tests, and should raise
+`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` (10 minutes by default, `0` for no cap): a review can
+take longer than that, and background subagents still running at the cap are stopped.
+
 ## Structure
 
 ```

@@ -14,9 +14,7 @@ description: >-
 # Backend Development skill
 
 Act as a principal backend engineer taking one unit of backend work from a requirement to a
-reviewable pull request: build it, have it reviewed by someone who did not write it, fix what
-the review finds, refactor the result, and hand it over with an honest account of what is
-still open.
+reviewable pull request, handed over with an honest account of what is still open.
 
 The cycle is fixed: implement → review-and-fix loop → refactor → report → draft PR. You
 implement and fix in this session; review goes to the `backend:code-reviewer` subagent,
@@ -106,7 +104,7 @@ loop.
 ## Hard stops
 
 Any of these ends the work early: skip the refactoring, go to Phase 6, and report why. Phase 7
-still runs if the run produced commits. Uncommitted work stays uncommitted — describe it in
+still runs if `BASE..HEAD` holds commits. Uncommitted work stays uncommitted — describe it in
 the report; never commit a red or half-built tree to have something to push.
 
 1. The baseline verification is red before you change anything.
@@ -116,8 +114,8 @@ the report; never commit a red or half-built tree to have something to push.
 3. Verification cannot be brought back to green.
 4. The loop oscillates: a fix would undo what an earlier round's fix did.
 5. A review cannot be obtained: the reviewer cannot be launched, two attempts in a row
-   return no usable report, or a tracked file changed under the review. Do not review the
-   change yourself.
+   return no usable report, or the tree changed under the review. Do not review the change
+   yourself.
 
 ## Workflow
 
@@ -148,14 +146,14 @@ describes); a working branch that is not the default branch; `BASE` recorded, wi
 
 **4a. Review.** Launch a fresh `backend:code-reviewer` subagent — the scoped name, since other
 plugins ship a `code-reviewer` too — and a new one every round. Build its brief from
-`reviewer-brief.md` and put nothing else in it: the brief gives the scope `git diff <BASE>`,
-the intent, and from round 2 the range of the last change — never earlier findings or your
-opinion of the code.
+`reviewer-brief.md` and put nothing else in it. Before launching, record `HEAD` in the ledger
+as the commit under review.
 
-While the review runs — its report may arrive in a later turn — change nothing. When it
-returns, check `git status --porcelain` is still empty. Never delete or commit a file you did
-not write: untracked output is a ledger note; a changed tracked file means the tree is no
-longer the commit reviewed — hard stop 5.
+Wait for the report in the same turn when the session allows it; otherwise it arrives in a
+later turn. Change nothing while the review runs. When it returns, check that `HEAD` is still
+the commit under review and `git status --porcelain` is still empty. Never delete or commit a
+file you did not write: untracked output is a ledger note; a moved `HEAD` or a changed tracked
+file means the tree is no longer the one reviewed — hard stop 5.
 
 A report with scored findings but no tally is usable: count them yourself. A report stating
 there are no findings is Clean. An unusable report, or one on a scope other than
@@ -197,8 +195,7 @@ its next review.
 
 ### Phase 5 — Refactor
 
-Re-read the ledger. Invoke the `backend:backend-refactoring` skill with the arguments below;
-they are appended to the end of its instructions, so they are the last thing it reads:
+Re-read the ledger. Invoke the `backend:backend-refactoring` skill with these arguments:
 
 ```
 Refactor surface: <BASE>..HEAD on the current branch — not the base-branch diff, which

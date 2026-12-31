@@ -22,33 +22,41 @@ Work out the single task this run builds:
   and ask which to build first.
 - **Nothing** → ask what to develop.
 
+**Branch already merged?** Whatever the unit, check the current branch's own pull request
+(`gh pr view --json state`; skip the check if `gh` is unavailable or the branch has none). If
+it has merged, the branch is finished: stop and say the run must start from the updated
+default branch. Work added here would end in a second pull request from a dead branch.
+
 **Built elsewhere?** Task status is read from the current checkout, which lags behind
 unmerged work. Before building a task, check that no open pull request from another branch
 already carries it (`gh pr list --state open --search "<FEAT-NNNN> <TASK-NNNN>"`; skip the
 check if `gh` is unavailable). If one does, stop and say which.
 
-**Resuming an `in-progress` task.** An earlier run started it. Work out where that run's work
-is, taking the first case that applies:
+**Resuming an `in-progress` task.** An earlier run started it. Find the commit that set it in
+progress — the newest one returned by
+`git log --follow -S'status: in-progress' -- <task file>` (`--follow`, because the file may
+have been renamed since) — and take the first case that applies:
 
-1. **The status change is not committed** (`git diff HEAD -- <task file>` shows it) → the
-   earlier run stopped while implementing. Phase 2 records `BASE` as for a new task, and its
-   working-tree rule decides what happens to the uncommitted work.
-2. **No commit on the current branch set it in progress**
-   (`git log -S'status: in-progress' -- <task file>` returns nothing) → the task is being
-   built elsewhere. Stop and say so.
-3. **That commit is already in the default branch** — the newest one, if the log returns
-   several (`git merge-base --is-ancestor <commit> <default-branch>`, against the
-   remote-tracking ref when there is one) → the earlier work has merged. Phase 2 records
-   `BASE` as for a new task: the commit's parent would pull everything merged since into
-   this run's review and refactoring.
+1. **The status change is not committed** — `git diff HEAD -- <task file>` shows the
+   `status:` line changing to `in-progress`; a file shown as wholly new is not this case →
+   the earlier run stopped while implementing. Phase 2 records `BASE` as for a new task and
+   decides what happens to the uncommitted work.
+2. **The log returns nothing** → the file has no history under this name on this branch: an
+   uncommitted rename or new file, or a rewritten history. Stop and say so.
+3. **That commit is already in the default branch** — it is an ancestor of the local default
+   branch or of its remote-tracking ref (`git merge-base --is-ancestor <commit> <ref>`, once
+   for each) → the earlier work has merged. Phase 2 records `BASE` as for a new task: the
+   commit's parent would pull everything merged since into this run's review and
+   refactoring.
 4. **Otherwise** → `BASE` is that commit's parent, so the review covers the earlier work
    too.
 
 The ledger starts from the earlier run's record: its ledger file if it is still there, else
 the open issues and pending decisions in that run's pull request body. Keep the earlier
-findings and their dispositions, rewrite the `Skill:` line (the path changes when the plugin
-is updated), and open a new section for this run: its rounds restart at 1, its count of
-minimal rounds at zero, and the five-round cap is its own.
+findings and their dispositions, and rewrite the `Skill:` line (the path changes when the
+plugin is updated). Then open a new section for this run whose heading states its rule, so
+that it survives compaction — for example `## Run 2 — rounds restart at 1, own cap of five`.
+Its count of minimal rounds starts at zero.
 
 Then read what governs the work: the task, the parent feature's Design and Edge cases
 sections, the ADRs in `adrs:`, the spec criteria the task cites, `docs/features/CLAUDE.md` if
@@ -61,22 +69,25 @@ and record the assumption as a pending decision.
 
 ## Phase 2 — Baseline
 
-1. **Branch.** If the current branch is the repository's default branch, create a working
+1. **Working tree.** `git status --porcelain` should be empty. If it holds anything that is
+   neither a document this run builds from nor a started implementation of this task, stop
+   here — before any branch is created — until the user has committed or stashed it.
+2. **Branch.** If the current branch is the repository's default branch, create a working
    branch — a pull request cannot come from the default branch. Follow the project's branch
    naming; failing that, `feat/<kebab-summary>`. On any other branch, stay where you are.
-2. **Working tree.** `git status --porcelain` should be empty. If it is not:
+3. **What the tree held.** Now, on the working branch:
    - the feature or task documents this run builds from → commit them as their own commit;
    - a started implementation of this task → ask whether to take it as the starting point.
      If so, leave it uncommitted: it is the first part of Phase 3's work and is committed
-     with it, after `BASE`, so the review and the refactoring cover it;
-   - anything else → stop until the user has committed or stashed it.
-3. **`BASE`.** Record the current `HEAD` commit, unless Phase 1 already fixed `BASE` for a
+     with it, after `BASE`, so the review and the refactoring cover it. If not, stop until
+     the user has committed or stashed it.
+4. **`BASE`.** Record the current `HEAD` commit, unless Phase 1 already fixed `BASE` for a
    resumed task. `BASE..HEAD` is this run's change set; it scopes both the review and the
    refactoring.
-4. **Ledger.** Create it as the skill's Run ledger section describes, or open the one being
+5. **Ledger.** Create it as the skill's Run ledger section describes, or open the one being
    resumed, and record the unit, its intent, the branch and `BASE`. It comes before the
    verification so that a red baseline has somewhere to be recorded.
-5. **Verification.** Find the project's local verification commands (tests, linter, type
+6. **Verification.** Find the project's local verification commands (tests, linter, type
    checker, architecture/boundary tests), record them in the ledger, and run them for a
    **known-green baseline**. Red → hard stop 1. The one exception is a started
    implementation taken as the starting point: a half-built tree may be red, so record the
