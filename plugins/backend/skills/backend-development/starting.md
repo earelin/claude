@@ -108,8 +108,8 @@ and record the assumption as a pending decision.
 5. **Ledger.** Create it as the skill's Run ledger section describes, or open the one being
    resumed, and record the unit, its intent, the branch and `BASE` — in a resumed ledger, at
    the top of this run's section. Record too, in the user's own words, any decision the
-   prompt carries, such as a defect they accept, so that it survives compaction. The ledger comes before the
-   verification so that a red baseline has somewhere to be recorded.
+   prompt carries, such as a defect they accept, so that it survives compaction. The ledger
+   comes before the verification so that a red baseline has somewhere to be recorded.
 6. **Verification.** Find the project's local verification commands (tests, linter, type
    checker, architecture/boundary tests), record them in the ledger, and run them for a
    **known-green baseline**. Red → hard stop 1. The one exception is a started
