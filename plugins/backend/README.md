@@ -4,10 +4,12 @@ A Claude Code plugin for developing, reviewing, and refactoring backend changes 
 branch (or a pull request).
 
 - **Agent** — `code-reviewer`, a principal-level reviewer for backend code changes in any
-  language or framework. It scopes the diff, reads the project conventions, scores every
-  issue for confidence, and reports every finding with its score, grouped by severity
-  (correctness & business logic, architecture & boundaries, data & transactions, concurrency
-  & scaling, security, API contract & testing). Read-only — it never edits files.
+  language or framework. It scopes the diff, reads the project conventions, scores every issue
+  for confidence, and reports every finding with its score, grouped by severity (correctness &
+  business logic, architecture & boundaries, data & transactions, concurrency & scaling,
+  security, API contract & testing). Read-only — it has no editing tools and cannot launch
+  subagents of its own. It keeps a shell, to read the diff and run the project's checks, so
+  there the rule holds by its instructions and by your permission settings.
 - **Skill** — `backend-refactoring`, a principal backend engineer that iteratively improves the
   internal structure of the code the current branch (or a PR) adds or modifies over small,
   behaviour-preserving passes. It keeps the public API, data contract, and query semantics
@@ -59,8 +61,8 @@ is passed to the reviewer and holds to the end of the run. A choice you leave un
 ahead with the plan's recommendation, and the review can still challenge it. The exception is
 an acceptance criterion the plan proposes to drop or postpone: that takes your own answer, and
 a postponed criterion keeps the task `in-progress`. Started in plan mode, the skill presents
-its plan there, and approving it is the approval; until then that plan lives only in the
-session, so a new session cannot approve it.
+its plan there, and approving it is the approval. In plan mode the skill saves nothing of its
+own, so that approval has to be given in the same session: a new one cannot take the plan up.
 
 Each task is built on a short-lived working branch and ends in a draft pull request. A run
 stops at the start when the checkout is behind its remote, when the branch's own pull request
@@ -73,18 +75,23 @@ questions, or when it asks you to confirm the pull request; a finding you accept
 counting in the review loop. Otherwise the task stays `in-progress`, the report says what would
 close it, and the next run of the feature resumes it before any other task.
 
+The plugin grants no permissions of its own. Unless your settings already allow them, an
+interactive run asks as it goes: to edit files, and to run `git` (fetch, branch, commit and,
+once you confirm it, push), `gh` (to read pull requests and open the draft) and the project's
+own tests. The reviewer's requests appear in your session too.
+
 Run it in an interactive session. A non-interactive run (`claude -p`) ends after printing the
 plan, with nothing built; continue it with your approval
 (`claude -p --continue "I approve the plan"`, or a new session whose prompt approves the saved
 plan). Nobody can confirm the push in such a run either, so nothing is pushed (no pull request
 is opened or updated) and the branch is left ready; the report is repeated in the run's last
 message, which may be the only one such a run prints. Such a run also needs permission to edit
-files and to run git and the project's tests, and should raise
-`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` (10 minutes by default, `0` for no cap): a review can
-take longer than that, and background subagents still running at the cap are stopped. In
-`dontAsk` mode a read outside the working directory is denied, which can include the skill's
-own supporting files: if the skill stops because it cannot read one, add the plugin's
-directory to the session (`--add-dir`).
+files and to run git, `gh` and the project's tests, and should raise
+`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` (10 minutes by default, `0` for no cap): the skill
+waits for each review in such a run, but a review that runs in the background all the same is
+stopped if it takes longer than the cap. In `dontAsk` mode a read outside the working
+directory is denied, which can include the skill's own supporting files: if the skill stops
+because it cannot read one, add the plugin's directory to the session (`--add-dir`).
 
 ## Structure
 

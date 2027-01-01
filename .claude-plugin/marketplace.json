@@ -39,7 +39,7 @@
       "name": "github",
       "source": "./plugins/github",
       "description": "GitHub plugin: skills for creating and reading pull requests and issues with the gh CLI",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "license": "GPL-3.0"
     },
     {

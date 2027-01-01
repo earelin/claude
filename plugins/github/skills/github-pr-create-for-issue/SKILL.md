@@ -25,7 +25,8 @@ Confirm the issue is open and in the same repo you'll open the PR against.
 1. **Commit your work.**
 2. **Never open a PR from the default branch** (`main`/`trunk`); create a feature branch
    first.
-3. **Push the branch:** `git push -u origin HEAD`.
+3. **Push the branch** to its own remote, chosen as `github-pr-create` says:
+   `git push -u <remote> HEAD`.
 4. Draft a clear **title** and **body**, and confirm the wording with the user — a PR is
    outward-facing.
 

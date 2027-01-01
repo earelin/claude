@@ -3,6 +3,9 @@
 The `frontend-development` skill reads this file at the start of a run. Its prime directives,
 ledger and hard stops apply here.
 
+Wherever this file has you look for a ledger, list its folder or read the file by its path:
+a content search skips ignored files, and a ledger folder ignores itself.
+
 **If the session is in plan mode**, nothing below that writes may run yet. Do the read-only
 part of both phases — Phase 1's fetch and `gh` lookups included, or added to the skipped steps
 if plan mode refuses them — write the plan as `planning.md` says, and present it with the

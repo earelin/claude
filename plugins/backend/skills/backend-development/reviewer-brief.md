@@ -50,13 +50,20 @@ No commits were made since the previous review.
 
 ## When the report arrives
 
-Wait for the report in the same turn when the session allows it; otherwise it arrives in a
-later turn. When it returns, check that `HEAD` is still the commit under review and
+The reviewer normally runs in the background, and its report arrives as a notification in a
+later turn: until then, launch no second reviewer and put nothing in the report's place. A
+non-interactive run can have the launch wait for the report instead: do so there. Background
+work still running when such a run reaches its wait cap
+(`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`) is stopped, and a review lost that way is a failed
+attempt.
+
+When it returns, check that `HEAD` is still the commit under review and
 `git status --porcelain` is still empty. Never delete or commit a file you did not write:
 untracked output is a ledger note; a moved `HEAD` or a changed tracked file means the tree is
 no longer the one reviewed — hard stop 5.
 
 A report with scored findings but no tally is usable: count them yourself. A report stating
-there are no findings is Clean. An unusable report, or one on a scope other than
-`git diff <BASE>` → launch the review once more; a failed attempt is not a round. Two failed
-attempts in a row are hard stop 5.
+there are no findings is Clean. An unusable report, one on a scope other than
+`git diff <BASE>`, or a review stopped before it reported → launch the review once more; a
+failed attempt is not a round. Two failed attempts in a row are hard stop 5; if the wait cap
+stopped them, the Phase 6 report names that setting as the one to raise.

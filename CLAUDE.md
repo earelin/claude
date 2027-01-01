@@ -53,11 +53,17 @@ The `specs`, `architecture`, `backend`, `frontend`, and `devops` manifests decla
   `## Review criteria` grouped into `###` themed subsections of checklist questions. Match
   this style when adding or editing review skills.
 - **Agent definitions** (`agents/*.md`) have YAML frontmatter (`name`, `description`, `tools`,
-  and optionally `model`/`color`/`modelTier`/`permissionMode`) followed by a system prompt.
+  and optionally `model`/`effort`/`color`/`modelTier`) followed by a system prompt. Claude Code
+  ignores `permissionMode` in a plugin's agents, so an agent is held only by its `tools` list
+  and its prompt.
   `backend`, `frontend`, and `devops` share a deliberately parallel `code-reviewer` agent
   (read-only, scores each issue 0–100 and reports every finding with its score). When editing one
   plugin's `code-reviewer`, keep its counterparts in the sibling plugins in sync; they differ
-  only in server-side vs. client-side vs. delivery-path framing.
+  only in server-side vs. client-side vs. delivery-path framing. Their `tools` are
+  `Read, Grep, Glob, Bash`: no editing tool, and no `Task`/`Agent`, since a subagent a reviewer
+  launched would not be bound by the brief the `*-development` skills give it (its scope, which
+  commands it may run, the tree left as found). `Bash` stays, for the diff and the project's
+  checks, so there the read-only rule holds by instruction.
 - **The `*-refactoring` skills** (`backend-refactoring`, `frontend-refactoring`,
   `devops-refactoring`) are the other parallel set — an iterative, behaviour-preserving
   refactorer capped at five passes, gated on a known-green safety net, reporting only as a
@@ -87,7 +93,10 @@ The `specs`, `architecture`, `backend`, `frontend`, and `devops` manifests decla
       reviewer the offline ones, its report has a Rollout section, and its push question says
       first what the push sets off.
   - Their runs are long enough to be compacted, and only the first 5,000 tokens of a skill
-    survive that, so each `SKILL.md` holds just the standing rules and the loop and is kept
+    survive that. (Re-attached skills also share 25,000 tokens, most recent invocation first.
+    Each of these invokes two skills after itself, which fits; in a session that went on to
+    invoke several more it is the first dropped, and the ledger's `Skill:` line is what brings
+    it back.) So each `SKILL.md` holds just the standing rules and the loop and is kept
     under the cap with at least a tenth to spare: about 4,355 (backend), 4,455 (frontend) and
     4,495 (devops) tokens as loaded — the whole file, frontmatter included, with
     `${CLAUDE_SKILL_DIR}` expanded to an installed path and the base-directory line Claude
@@ -103,7 +112,8 @@ The `specs`, `architecture`, `backend`, `frontend`, and `devops` manifests decla
 - **GitHub skills** (`plugins/github/skills/github-*`) wrap `gh` CLI workflows. They share
   precondition patterns: confirm wording before anything outward-facing (PRs, issues,
   comments), never open a PR from the default branch, and accept a PR/issue number, URL, or
-  nothing (defaulting to the current branch).
+  nothing (defaulting to the current branch). A skill that pushes works out the branch's own
+  remote (`github-pr-create` says how) rather than assuming `origin`.
 - License is **GPL-3.0**; set it in both `plugin.json` and the `marketplace.json` entry.
 
 ## Adding a plugin

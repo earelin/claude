@@ -72,8 +72,8 @@ through a question dialog, which can hide the plan behind it.
 
 In plan mode the ledger must not be written: present the plan as `starting.md` says for plan
 mode, and save it in the ledger once it is approved. Do the same if the session is put in plan
-mode while a plan is waiting. A plan first written in plan mode is saved nowhere until it is
-approved, so only this session can go on with it: say that, where the rules below speak of
+mode while a plan is waiting. A plan first written in plan mode is not in the ledger until it
+is approved, so only this session can go on with it: say that, where the rules below speak of
 keeping the ledger or of a saved plan.
 
 - **Only an explicit approval of the plan counts.** The prompt that started the run does not
