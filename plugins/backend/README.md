@@ -45,10 +45,10 @@ Ask Claude to "develop FEAT-0042", "implement TASK-0003 of FEAT-0042", "implemen
 docs/checkout.feature", or "run the backend development workflow for: …" to invoke the
 `backend-development` skill. Each run builds one task: given a feature, it picks the next
 unblocked backend task and stops after it. It is a full workflow with several review runs, not
-a tool for quick edits or small fixes. With the `frontend` plugin installed too, say which
-side you mean ("develop the backend of FEAT-0042") or name the task: asked for a task of the
-other domain, or handed a reply to a plan the other one left waiting, the skill stops and
-names the one to use.
+a tool for quick edits or small fixes. With the `frontend` or `devops` plugin installed too,
+say which side you mean ("develop the backend of FEAT-0042") or name the task: asked for a
+task of another domain, or handed a reply to a plan another one left waiting, the skill stops
+and names the one to use.
 
 Every run first shows an implementation plan and waits, a run that resumes an unfinished task
 included: an approval given in an earlier run does not carry over. Reply to change it, as

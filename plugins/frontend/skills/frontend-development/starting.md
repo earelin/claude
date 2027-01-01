@@ -29,9 +29,9 @@ Work out the single task this run builds:
 - **A task** (`TASK-NNNN` file or id) → that task. Task numbers restart in every feature: if a
   bare id matches task files in more than one feature, ask which. If it is already `done`,
   stop and say so. If its `domain:` is not `frontend`, stop and name the skill that builds
-  that domain, if there is one (`backend:backend-development` for `backend`). If a task in its
-  `depends_on:` is not `done`, say which and ask whether to build it anyway. If it is
-  `in-progress`, resume it (see below).
+  that domain, if there is one (`backend:backend-development` for `backend`,
+  `devops:devops-development` for `devops`). If a task in its `depends_on:` is not `done`, say
+  which and ask whether to build it anyway. If it is `in-progress`, resume it (see below).
 - **A feature** (`FEAT-NNNN` id, its folder, or its `README.md`) → the next unblocked frontend
   task in that folder: `domain: frontend`; one already `in-progress` first (resume it, see
   below), otherwise `todo`; every task in its `depends_on:` is `done`; lowest number wins. If
@@ -42,13 +42,13 @@ Work out the single task this run builds:
   the unit resolved above has a ledger whose plan is `awaiting approval` → that run is still
   open: continue it. Only a ledger in `.frontend-development/` counts: if the prompt replies
   to a plan and none waits there or in this conversation, stop and say so — and if one waits
-  in `.backend-development/`, name `backend:backend-development` as the skill to give the
-  reply to. If several are waiting and the reply does not say which, ask. If the ledger's
-  branch is not the current one, stop and name the branch the run is on. Its unit, branch and
-  `BASE` stand; only for a first plan, with nothing built in any run, is `BASE` recorded anew,
-  when `HEAD` is no longer the commit saved with the plan. Open no new run section; none of
-  the resume cases below applies; and work its plan lists as already built is the agreed
-  starting point, not a question for Phase 2.
+  in `.backend-development/` or `.devops-development/`, name that domain's skill, as above, as
+  the one to give the reply to. If several are waiting and the reply does not say which, ask.
+  If the ledger's branch is not the current one, stop and name the branch the run is on. Its
+  unit, branch and `BASE` stand; only for a first plan, with nothing built in any run, is
+  `BASE` recorded anew, when `HEAD` is no longer the commit saved with the plan. Open no new
+  run section; none of the resume cases below applies; and work its plan lists as already
+  built is the agreed starting point, not a question for Phase 2.
 - **Any other file** (a Gherkin `.feature`, a requirements document) or **free text** → the
   work it describes is the unit. If it plainly describes several independent changes, say so
   and ask which to build first.
