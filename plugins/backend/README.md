@@ -16,16 +16,17 @@ branch (or a pull request).
 - **Skill** — `backend-development`, a principal backend engineer that takes one unit of
   backend work — the next unblocked backend task of a `FEAT-NNNN`, a `TASK-NNNN`, a feature or
   requirements file, or a prompt describing what to build — from requirement to a draft pull
-  request. It implements the task with tests, then loops the `code-reviewer` agent and fixes
-  its findings until a review comes back clean or two consecutive rounds are minimal (no
-  Critical/Important finding and nothing related to the last change), capped at five rounds; it
-  also stops early when a review of an unchanged tree only repeats findings it already declined
-  or deferred. It then runs `backend-refactoring` over the change set, reports open issues,
-  pending decisions, and observations on the design and the implementation, and opens a draft
-  PR. Nothing is pushed before that last step, and it asks for confirmation before pushing.
-  During a run it keeps its working state in a self-ignoring `.backend-development/` folder in
-  the session's working directory, so a long run survives context compaction and an unfinished
-  task can be resumed.
+  request. It starts with an implementation plan and builds nothing until you approve it. It
+  then implements the task with tests, and loops the `code-reviewer` agent and fixes its
+  findings until a review comes back clean or two consecutive rounds are minimal (no
+  Critical/Important finding and nothing related to the last change), capped at eight rounds;
+  it also stops early when a review of an unchanged tree only repeats findings it already
+  declined or deferred. It then runs `backend-refactoring` over the change set, reports open
+  issues, pending decisions, and observations on the design and the implementation, and opens
+  a draft PR. Nothing is pushed before that last step, and it asks for confirmation before
+  pushing. During a run it keeps its working state in a self-ignoring `.backend-development/`
+  folder in the session's working directory, so a long run survives context compaction and an
+  unfinished task can be resumed.
 
 ## Install
 
@@ -44,7 +45,22 @@ Ask Claude to "develop FEAT-0042", "implement TASK-0003 of FEAT-0042", "implemen
 docs/checkout.feature", or "run the backend development workflow for: …" to invoke the
 `backend-development` skill. Each run builds one task: given a feature, it picks the next
 unblocked backend task and stops after it. It is a full workflow with several review runs, not
-a tool for quick edits or small fixes.
+a tool for quick edits or small fixes. With the `frontend` plugin installed too, say which
+side you mean ("develop the backend of FEAT-0042") or name the task: asked for a task of the
+other domain, or handed a reply to a plan the other one left waiting, the skill stops and
+names the one to use.
+
+Every run first shows an implementation plan and waits, a run that resumes an unfinished task
+included: an approval given in an earlier run does not carry over. Reply to change it, as
+often as you like; only an explicit approval starts the work. After that the run does not
+check in again until it asks to push, unless the plan turns out to need a real change. What
+you state when approving — a choice the plan left to you, a criterion you drop or postpone —
+is passed to the reviewer and holds to the end of the run. A choice you leave unanswered goes
+ahead with the plan's recommendation, and the review can still challenge it. The exception is
+an acceptance criterion the plan proposes to drop or postpone: that takes your own answer, and
+a postponed criterion keeps the task `in-progress`. Started in plan mode, the skill presents
+its plan there, and approving it is the approval; until then that plan lives only in the
+session, so a new session cannot approve it.
 
 Each task is built on a short-lived working branch and ends in a draft pull request. A run
 stops at the start when the checkout is behind its remote, when the branch's own pull request
@@ -57,15 +73,18 @@ questions, or when it asks you to confirm the pull request; a finding you accept
 counting in the review loop. Otherwise the task stays `in-progress`, the report says what would
 close it, and the next run of the feature resumes it before any other task.
 
-Run it in an interactive session. In a non-interactive run (`claude -p`) nobody can confirm the
-push, so nothing is pushed (no pull request is opened or updated) and the branch is left ready;
-the report is repeated in the run's last message, the only one such a run prints. Such a run
-also needs permission to edit files and to run git and the project's tests, and should raise
+Run it in an interactive session. A non-interactive run (`claude -p`) ends after printing the
+plan, with nothing built; continue it with your approval
+(`claude -p --continue "I approve the plan"`, or a new session whose prompt approves the saved
+plan). Nobody can confirm the push in such a run either, so nothing is pushed (no pull request
+is opened or updated) and the branch is left ready; the report is repeated in the run's last
+message, which may be the only one such a run prints. Such a run also needs permission to edit
+files and to run git and the project's tests, and should raise
 `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` (10 minutes by default, `0` for no cap): a review can
 take longer than that, and background subagents still running at the cap are stopped. In
 `dontAsk` mode a read outside the working directory is denied, which can include the skill's
-own supporting files: if the skill stops because it cannot read one, add the plugin's directory
-to the session (`--add-dir`).
+own supporting files: if the skill stops because it cannot read one, add the plugin's
+directory to the session (`--add-dir`).
 
 ## Structure
 
@@ -79,7 +98,8 @@ backend/
     ├── backend-development/
     │   ├── SKILL.md         # standing rules, implementation, review/fix loop, refactor
     │   ├── starting.md      # Phases 1–2: resolve the unit of work, baseline
-    │   ├── reviewer-brief.md  # the brief sent to code-reviewer each round
+    │   ├── planning.md      # Phase 3: the implementation plan and its approval
+    │   ├── reviewer-brief.md  # the reviewer's brief; checking its report
     │   └── closing.md       # Phases 6–7: report and draft PR
     └── backend-refactoring/
         └── SKILL.md         # behaviour-preserving backend refactorer
