@@ -71,7 +71,7 @@ variable, write this skill's base directory instead). Then:
   its disposition — `fixed`, `declined` (with the evidence), `deferred` (needs a decision
   that is the user's, or is outside the task), or `accepted` (the user said explicitly, in
   the prompt or an answer, to leave it — never inferred, never your own call);
-- decisions the user gave, in their own words (a defect they accept, a stop they lifted);
+- decisions the user gave, in their own words (such as a defect they accept);
   assumptions made where the requirement was silent, pending decisions, and work left to
   other domains;
 - design observations: gaps, contradictions, places the design could not be followed.

@@ -59,24 +59,36 @@ is outward-facing. When you ask, in cases 2 and 3 below:
 
 - Ask about the push only. Never fold an acceptance into the question; a plain yes accepts
   nothing.
-- If the answer also accepts an unresolved finding by naming it, mark it `accepted` in the
-  ledger, apply Phase 6's `done` rule again, commit, and bring the text up to date before
-  pushing.
+- If the answer accepts an unresolved finding by naming it — whether or not it also
+  confirms the push — mark it `accepted` in the ledger, apply Phase 6's `done` rule again,
+  commit a status change, and bring the text up to date.
+- If the push was confirmed, push without asking again, even after such an acceptance: the
+  only change is the one the user just stated. Say in the last message what it changed.
+- An acceptance that matches no unresolved finding marks nothing: say so.
 - If the user declines, push nothing and leave the branch ready. Say the pull request was
   not updated, with its URL (case 2), or not created (case 3).
 
 Take the first case that applies:
 
-1. **No pull request can be opened** — nobody can be asked (a non-interactive run), there is
-   no remote, or `gh` has no working login for the remote's host
-   (`gh auth status --active --hostname <host>`) → push nothing. Say the pull request was
-   not created and why, and leave the branch ready.
-2. **The branch already has an open pull request** (`gh pr view --json url,state,isDraft`;
-   a merged or closed one does not count) → show the commits to push and the section you
-   will append to its body. On confirmation, push with `git push -u <remote> HEAD` (never a
-   bare `git push`, which can target another branch), then update the body
-   (`gh pr edit --body-file -` with the existing body plus the new section). If it is not a
-   draft, say so and leave that alone. Never open a second pull request.
+1. **No pull request can be opened or updated** — nobody can be asked (a non-interactive
+   run), there is no remote, or `gh` cannot reach the repository (`gh repo view --json url`
+   fails) → push nothing. Say why — with `gh`'s own error, if that is the reason — and that
+   the pull request was not created or, if the branch has an open one, not updated. Leave
+   the branch ready.
+2. **The branch already has an open pull request**
+   (`gh pr view --json url,state,isDraft,headRefName,isCrossRepository`; a merged or closed
+   one does not count) → show the commits to push and the section you will append to its
+   body. On confirmation:
+   - push to the pull request's own head branch:
+     `git push <remote> HEAD:refs/heads/<headRefName>`, where `<remote>` is the one that
+     holds that branch — for a pull request from a fork, the fork, never the base
+     repository. Not a bare `git push`, which can target another branch, and not `-u`: the
+     branch's upstream stays as it is;
+   - if the push is refused, leave the body alone and say why;
+   - otherwise update the body (`gh pr edit <url> --body-file -` with the existing body
+     plus the new section).
+
+   If it is not a draft, say so and leave that alone. Never open a second pull request.
 3. **Otherwise** → show the title (the unit of work, in the project's commit/PR style) and
    the body. On confirmation, invoke the `github:github-pr-create` skill to push and open
    the pull request, with the arguments below and the body on stdin (`--body-file -`):

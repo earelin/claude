@@ -27,18 +27,19 @@ can lag behind the remote. Whatever the unit, take these checks in order and sto
 first that applies. Skip one whose tool is missing (no remote, `gh` unavailable); if the
 fetch fails, say so and carry on.
 
-1. **Checkout behind.** Run `git fetch`, then compare the current branch with its upstream
-   (`git rev-list --count HEAD..@{u}`):
-   - no upstream, or a detached `HEAD` → nothing to compare; go on;
+1. **Checkout behind.** Run `git fetch --all`, then compare the current branch with its
+   upstream (`git rev-list --count HEAD..@{u}`):
+   - no upstream, or a detached `HEAD` → nothing to compare;
    - a branch other than the default branch whose upstream is the default branch (a
      worktree or feature branch cut from it) → not behind, whatever the count;
    - otherwise, a count above zero → stop and say by how much: a task that reads `todo`
      here may already be merged. This includes the default branch itself, not pulled.
      Carry on only if the user says the missing commits do not matter here.
 
-   For a task, on any branch, stop too if its file on the remote's default branch
-   (`git show <remote>/<default-branch>:<path>`; absent there → not done) already reads
-   `done`.
+   Whatever that comparison gave — a detached `HEAD` included — stop too, for a task, if
+   its file on the remote's default branch (`git show <remote>/<default-branch>:<path>`,
+   `<remote>` being the one the default branch tracks; absent there → not done) already
+   reads `done`.
 2. **Branch already merged.** Look at the current branch's own pull request
    (`gh pr view --json state,url,headRefOid`; none, or a detached `HEAD` → skip). If it has
    merged, stop: name the pull request, list any commits the branch holds beyond its head
@@ -71,7 +72,8 @@ have been renamed since) — and take the first case that applies:
 
 The ledger starts from the earlier run's record: its ledger file if it is still there, else
 the open issues and pending decisions in that run's pull request body. Keep the earlier
-findings and their dispositions, and rewrite the `Skill:` line (the path changes when the
+findings and their dispositions, and the defects the user accepted; a stop the user lifted in
+that run is not lifted in this one. Rewrite the `Skill:` line (the path changes when the
 plugin is updated). Then open a new section for this run whose heading states its rule, so
 that it survives compaction — for example `## Run 2 — rounds restart at 1, own cap of five`.
 Its first lines give this run's branch, `BASE` and phase, filled in by Phase 2: they replace
@@ -108,8 +110,9 @@ and record the assumption as a pending decision.
 5. **Ledger.** Create it as the skill's Run ledger section describes, or open the one being
    resumed, and record the unit, its intent, the branch and `BASE` — in a resumed ledger, at
    the top of this run's section. Record too, in the user's own words, any decision the
-   prompt carries, such as a defect they accept, so that it survives compaction. The ledger
-   comes before the verification so that a red baseline has somewhere to be recorded.
+   prompt or a Phase 1 answer carries, such as a defect they accept, so that it survives
+   compaction. The ledger comes before the verification so that a red baseline has somewhere
+   to be recorded.
 6. **Verification.** Find the project's local verification commands (tests, linter, type
    checker, architecture/boundary tests), record them in the ledger, and run them for a
    **known-green baseline**. Red → hard stop 1. The one exception is a started
