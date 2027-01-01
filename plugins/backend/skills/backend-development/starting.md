@@ -38,8 +38,8 @@ fetch fails, say so and carry on.
 
    Whatever that comparison gave — a detached `HEAD` included — stop too, for a task, if
    its file on the remote's default branch (`git show <remote>/<default-branch>:<path>`,
-   `<remote>` being the one the default branch tracks; absent there → not done) already
-   reads `done`.
+   `<remote>` being the one the default branch tracks — failing that, `origin` or the only
+   remote; absent there → not done) already reads `done`.
 2. **Branch already merged.** Look at the current branch's own pull request
    (`gh pr view --json state,url,headRefOid`; none, or a detached `HEAD` → skip). If it has
    merged, stop: name the pull request, list any commits the branch holds beyond its head

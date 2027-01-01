@@ -52,15 +52,15 @@ has already merged, or when another open pull request already carries the task.
 
 A task is marked `done` only when the loop ended on a review, every acceptance criterion is
 met, verification is green, and no Critical or Important finding is left unresolved — unless
-you explicitly accept that finding, in your prompt or when confirming the pull request; a
-finding you accept also stops counting in the review loop. Otherwise the task stays
-`in-progress`, the report says what would close it, and the next run of the feature resumes it
-before any other task.
+you explicitly accept that finding by naming it, in your prompt, in an answer to one of its
+questions, or when it asks you to confirm the pull request; a finding you accept also stops
+counting in the review loop. Otherwise the task stays `in-progress`, the report says what would
+close it, and the next run of the feature resumes it before any other task.
 
 Run it in an interactive session. In a non-interactive run (`claude -p`) nobody can confirm the
-push, so no pull request is opened and the branch is left ready; the report is repeated in the
-run's last message, the only one such a run prints. Such a run also needs permission to edit
-files and to run git and the project's tests, and should raise
+push, so nothing is pushed (no pull request is opened or updated) and the branch is left ready;
+the report is repeated in the run's last message, the only one such a run prints. Such a run
+also needs permission to edit files and to run git and the project's tests, and should raise
 `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` (10 minutes by default, `0` for no cap): a review can
 take longer than that, and background subagents still running at the cap are stopped. In
 `dontAsk` mode a read outside the working directory is denied, which can include the skill's
