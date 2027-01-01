@@ -28,10 +28,12 @@ first that applies. Skip one whose tool is missing (no remote, `gh` unavailable)
 fetch fails, say so and carry on.
 
 1. **Checkout behind.** Run `git fetch`. If the current branch is behind its upstream
-   (`git rev-list --count HEAD..@{u}`; no upstream → not behind), stop and say by how much: a
-   task that reads `todo` here may already be merged. Carry on only if the user says the
-   missing commits do not matter here. For a task, stop too if its file on the remote's
-   default branch (`git show <remote>/<default-branch>:<path>`) already reads `done`.
+   (`git rev-list --count HEAD..@{u}`; no upstream, or a working branch whose upstream is the
+   default branch → not behind), stop and say by how much: a task that reads `todo` here may
+   already be merged. Carry on only if the user says the missing commits do not matter here.
+   For a task, stop too if its file on the remote's default branch
+   (`git show <remote>/<default-branch>:<path>`; absent there → not done) already reads
+   `done`.
 2. **Branch already merged.** Look at the current branch's own pull request
    (`gh pr view --json state,url,headRefOid`; none → skip). If it has merged, stop: name the
    pull request, list any commits the branch holds beyond its head
@@ -86,9 +88,10 @@ and record the assumption as a pending decision.
    implementation of this task, ask now whether to take it as the starting point. A refusal,
    or anything that is neither that nor a document this run builds from, stops the run
    here — before any branch is created — until the user has committed or stashed it.
-2. **Branch.** If the current branch is the repository's default branch, create a working
-   branch — a pull request cannot come from the default branch. Follow the project's branch
-   naming; failing that, `feat/<kebab-summary>`. On any other branch, stay where you are.
+2. **Branch.** If the current branch is the repository's default branch, or `HEAD` is
+   detached, create a working branch — a pull request cannot come from the default branch,
+   or from no branch. Follow the project's branch naming; failing that,
+   `feat/<kebab-summary>`. On any other branch, stay where you are.
 3. **What the tree held.** Now, on the working branch:
    - the feature or task documents this run builds from → commit them as their own commit;
    - the started implementation, if taken → leave it uncommitted: it is the first part of
@@ -100,7 +103,7 @@ and record the assumption as a pending decision.
 5. **Ledger.** Create it as the skill's Run ledger section describes, or open the one being
    resumed, and record the unit, its intent, the branch and `BASE` — in a resumed ledger, at
    the top of this run's section. Record too any decision the user's prompt carries, such
-   as a finding they accept, so that it survives compaction. The ledger comes before the
+   as a defect they accept, so that it survives compaction. The ledger comes before the
    verification so that a red baseline has somewhere to be recorded.
 6. **Verification.** Find the project's local verification commands (tests, linter, type
    checker, architecture/boundary tests), record them in the ledger, and run them for a

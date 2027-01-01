@@ -9,13 +9,11 @@ Re-read the ledger. Run the full verification once more. Re-locate every finding
 `fixed` against `HEAD` — the refactoring may have moved the code.
 
 A finding is **unresolved** when it was raised in the final round (those are never fixed) or
-is `deferred`. If the unit is a task file, set its `status:` to `done` only when all four
-hold: the loop ended on a review, not on a hard stop; every acceptance criterion is met;
-verification is green; and no unresolved finding scores ≥ 76, except one the user has
-explicitly accepted. Their acceptance comes from the prompt or from an answer during the
-run — never from your own `declined`, and never inferred; record it in the ledger, and keep
-the finding in the report, marked accepted. Otherwise leave the status alone — a change
-nobody reviewed is never `done`. Commit the status change, if any.
+is `deferred` — unless the user has `accepted` it, which only they can do (the skill's Run
+ledger says what counts). If the unit is a task file, set its `status:` to `done` only when
+all four hold: the loop ended on a review, not on a hard stop; every acceptance criterion is
+met; verification is green; and no unresolved finding scores ≥ 76. Otherwise leave the
+status alone — a change nobody reviewed is never `done`. Commit the status change, if any.
 
 Then print the report **as a summary in the terminal**, not to a file. A section with nothing
 in it says "None", so the reader can tell "nothing to report" from "not checked".
@@ -56,30 +54,33 @@ pull request. If the branch holds commits before `BASE` that are not on the base
 the remote has it (`git log <remote>/<base-branch>..<BASE>`), list them as not covered by
 this run's review.
 
-Before anything is pushed, show what will go out and wait for confirmation — a pull request
-is outward-facing. If the answer also accepts an unresolved finding, apply Phase 6's `done`
-rule again, commit, and bring the text up to date before pushing. Take the first case that
-applies:
+Take the first case that applies. Nothing is pushed until the user has seen what will go out
+and confirmed it — a pull request is outward-facing. If their answer also accepts an
+unresolved finding, mark it `accepted` in the ledger, apply Phase 6's `done` rule again,
+commit, and bring the text up to date before pushing.
 
-1. **The branch already has an open pull request** (`gh pr view --json url,state,isDraft`;
+1. **No pull request can be opened** — nobody can be asked (a non-interactive run), there is
+   no remote, or `gh` is not authenticated (`gh auth status`) → push nothing. Say the pull
+   request was not created and why, and leave the branch ready.
+2. **The branch already has an open pull request** (`gh pr view --json url,state,isDraft`;
    a merged or closed one does not count) → show the commits to push and the section you
    will append to its body. On confirmation, push, then update the body
    (`gh pr edit --body-file -` with the existing body plus the new section). If it is not a
    draft, say so and leave that alone. Never open a second pull request.
-2. **Otherwise** → show the title (the unit of work, in the project's commit/PR style) and
+3. **Otherwise** → show the title (the unit of work, in the project's commit/PR style) and
    the body. On confirmation, invoke the `github:github-pr-create` skill to push and open
    the pull request, with the arguments below and the body on stdin (`--body-file -`):
 
    ```
    Open a draft pull request (--draft) for the current branch, titled: <title>
-   The user has already confirmed the title and body — do not ask again. You are Phase 7 of
+   The user has already confirmed the title and body — do not ask again. Any uncommitted
+   change in the tree is deliberate: leave it uncommitted. You are Phase 7 of
    backend-development: after you report the URL, do not end the turn — return to
    backend-development and close the run.
    ```
 
-3. **No pull request** — nobody can be asked (a non-interactive run), the user declines,
-   there is no remote, or `gh` is not authenticated → push nothing. Say the pull request was
-   not created and why, and leave the branch ready.
+If the user declines in case 2 or 3, push nothing, say the pull request was not created, and
+leave the branch ready.
 
 ## Closing the run — the ledger and the last message
 

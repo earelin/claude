@@ -68,8 +68,9 @@ variable, write this skill's base directory instead). Then:
 - per round: the commit reviewed, the tally, the result, and the count of consecutive
   minimal rounds;
 - every finding: round, score, location, the defect and the proposed fix in a line each, and
-  its disposition — `fixed`, `declined` (with the evidence), or `deferred` (needs a decision
-  that is the user's, or is outside the task);
+  its disposition — `fixed`, `declined` (with the evidence), `deferred` (needs a decision
+  that is the user's, or is outside the task), or `accepted` (the user said explicitly, in
+  the prompt or an answer, to leave it — never inferred, never your own call);
 - assumptions made where the requirement was silent, pending decisions, and work left to
   other domains;
 - design observations: gaps, contradictions, places the design could not be followed.
@@ -112,9 +113,8 @@ the report; never commit a red or half-built tree to have something to push.
 3. Verification cannot be brought back to green.
 4. The loop oscillates: a fix would undo what an earlier round's fix did. Record both
    reviewer positions as a pending decision.
-5. A review cannot be obtained: the reviewer cannot be launched, two attempts in a row
-   return no usable report, or the tree changed under the review. Do not review the change
-   yourself.
+5. A review cannot be obtained: the reviewer cannot be launched, two attempts in a row fail
+   (4a), or the tree changed under the review. Do not review the change yourself.
 
 ## Workflow
 
@@ -164,18 +164,19 @@ there are no findings is Clean. An unusable report, or one on a scope other than
   is a second independent opinion: re-examine it on its merits. If you change your mind, it
   counts. If the disposition stands and it scores below 76, it is carried — it stops counting
   and goes to the report. A Critical or Important finding raised again always counts,
-  whatever its disposition. Carried means the same defect at the same place; when in doubt,
-  it is a new finding.
+  whatever your disposition. A finding the user has `accepted` is carried at any score, from
+  the round it is first raised. Carried means the same defect at the same place; when in
+  doubt, it is a new finding.
 - Check each `[last-change]` mark against `git diff <PREVIOUS_REVIEW_HEAD>..HEAD` rather than
   trusting it either way.
 - If the loop ends here, go to Phase 5 without fixing this round's findings: they are
   reported, so that no unreviewed fix reaches the refactoring.
 
-**4c. Fix.** Triage every finding:
+**4c. Fix.** Triage every finding the user has not `accepted`:
 
 - **Critical / Important (≥ 76)** — fix. The only exits are `declined` with concrete evidence
-  (the code or test that refutes it, or proof it pre-dates `BASE`) and `deferred` because it
-  needs a decision that is the user's.
+  (the code or test that refutes it, or proof it pre-dates `BASE`), `deferred` because it
+  needs a decision that is the user's, and hard stop 2.
 - **Low (51–75)** — fix when valid.
 - **Nitpick (26–50)** — fix when cheap and clearly right; otherwise decline.
 - **Below 26** — check each; fix only what is real and introduced since `BASE`. What
