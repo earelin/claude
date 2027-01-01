@@ -61,8 +61,8 @@ session's working directory, which may sit below the repository root (`<unit>`:
 `FEAT-0042-TASK-0003`, or a kebab summary of the prompt), and give that directory a
 `.gitignore` containing `*` so git never sees it.
 
-Its first line is `Skill: <path>/SKILL.md`, with the absolute path of the directory named
-above. Then:
+Its first line is `Skill: <path>/SKILL.md`, with the absolute path of this skill's own
+directory. Then:
 
 - the unit of work, its intent (the governing documents' paths, or the user's prompt
   verbatim), the branch, `BASE`, the verification commands, and the phase you are in;

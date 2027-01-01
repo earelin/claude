@@ -3,11 +3,14 @@
 The `frontend-development` skill reads this file at the start of a run. Its prime directives,
 ledger and hard stops apply here.
 
-**If the session is in plan mode**, nothing below that writes can run yet. Do the read-only
+**If the session is in plan mode**, nothing below that writes may run yet. Do the read-only
 part of both phases — Phase 1's fetch and `gh` lookups included, or added to the skipped steps
 if plan mode refuses them — write the plan as `planning.md` says, and present it with the
-plan-mode exit tool: approving it there is the approval. Then, before building, do what was
-skipped — branch, document commit, `BASE`, ledger (with the approved plan), verification.
+plan-mode exit tool: approving it there is the approval. An approval given there carries no
+words, so where the plan would not meet an acceptance criterion, ask first, in a message,
+whether it is dropped or postponed, and present the plan only once it carries the answer among
+the user's decisions. Then, before building, do what was skipped — branch, document commit,
+`BASE`, ledger (with the approved plan), verification.
 
 Approving a plan there can clear the context, leaving the plan as all that is known. So begin
 it with a header that says: this is the Phase 3 plan of the `frontend-development` skill, and

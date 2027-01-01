@@ -31,14 +31,16 @@ covers, invoke that skill; where it does not, write the equivalent in the projec
 Write an acceptance test only when the project already has an acceptance suite: extend it.
 Never set one up in this run. Without one, cover the journey as far as component tests reach
 and record the gap in the ledger. An existing suite is part of the full verification
-(`starting.md`, Phase 2), so a test added to it runs every time the verification does.
+(`starting.md`, Phase 2), so a test added to it runs every time the verification does. A suite
+that cannot be run here counts as no suite: write no acceptance test you cannot run.
 
 These skills only help write tests. Tell each one you invoke that it is called from the
 `frontend-development` skill — in Phase 3, or for a fix in 4c — that it must not ask the user
 anything, and that it hands back when its tests are written; then carry on with the phase you
 were in. Tell the acceptance-test skill too: extend the existing suite with the orchestration
-and mock servers it already has, set up nothing, and where an external dependency has no stub,
-write no test for that journey and say so — you then record the gap in the ledger.
+and mock servers it already has — adding mappings to one of those servers is part of extending
+it — set up nothing new, and where an external dependency has no mock server, write no test
+for that journey and say so — you then record the gap in the ledger.
 
 ## Snapshots and visual baselines
 
@@ -55,9 +57,9 @@ Tests can pass while the screen is broken, so look at it. The check runs twice:
   each with a test where one can exist, then run the verification again and look at the fixed
   screen once more. A defect that pre-dates `BASE`, or whose fix lies outside the task, does
   not block the commit: leave it open. Nor does one this change caused that you could not fix
-  after a reasonable attempt: leave it open too, recorded as caused by this change — it keeps
-  the task from `done` until it is fixed or `accepted`. If fixing it would take a change of
-  scope or approach, that is a plan revision (`planning.md`).
+  after a reasonable attempt: leave it open too, recorded as caused by this change: it counts
+  against `done` in Phase 6 (`closing.md`). If fixing it would take a change of scope or
+  approach, that is a plan revision (`planning.md`).
 - **Phase 6** — after the refactoring, and also after a hard stop if `BASE..HEAD` holds
   commits. Fix nothing: no reviewer would see the fix. If the tree then holds uncommitted
   changes of this run, skip the check and record "not checked in a browser: uncommitted work

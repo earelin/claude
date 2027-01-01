@@ -50,7 +50,8 @@ in it says "None", so the reader can tell "nothing to report" from "not checked"
    this branch (it stacks on this pull request) or from the default branch once this one has
    merged. If the task stays `in-progress`, say what would close it — a fix, a decision, what
    a postponed criterion waits for, or the user accepting a finding or a browser-check defect
-   — and that the next run of this feature resumes this task before any other.
+   (one that breaks a criterion needs the fix) — and that the next run of this feature resumes
+   this task before any other.
 
 ## Phase 7 — Draft pull request
 

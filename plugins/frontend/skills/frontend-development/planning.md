@@ -14,17 +14,20 @@ first case that applies:
 
 - **The context opened with this skill's plan, approved in plan mode** (its header says so) →
   it is this run's approved plan. Phases 1 and 2 have now done what plan mode skipped: save it
-  in the ledger and go to "Once approved" below, with the decisions its header carries.
+  in the ledger and go to "Once approved" below, with the decisions its header carries. If it
+  leaves open what becomes of a criterion the plan would not meet, ask for that answer before
+  building.
 - **The plan is `awaiting approval`** (a first plan or a revision, shown in this session or an
   earlier one) → bring it up to date with the code and show it again. If the user's prompt
   approves that plan and it needed no change, that is the approval.
-- **It is `approved`, in this run** (you are reading this again after a compaction) → carry on
-  from it.
-- **It is `spent`, or was approved in an earlier run** (a resumed task) → that approval no
-  longer counts, nor do the decisions it settled. Write the plan for the work left: what of
-  the earlier plan is built, what remains, and what the ledger's open issues need. Restate in
-  it every earlier decision that should still hold — a criterion dropped, a choice the user
-  made — quoting what the user said then, so that approving this plan settles it again.
+- **It is `approved`, and this conversation holds that approval** — as the user gave it, or in
+  the summary a compaction left → carry on from it.
+- **It is `spent`, or was approved in an earlier run or in a session this conversation does
+  not continue** (a resumed task, a run that was cut short) → that approval no longer counts,
+  nor do the decisions it settled. Write the plan for the work left: what of the earlier plan
+  is built, what remains, and what the ledger's open issues need. Restate in it every earlier
+  decision that should still hold — a criterion dropped, a choice the user made — quoting what
+  the user said then, so that approving this plan settles it again.
 - **There is none, or it is `dropped`** → write one.
 
 A started implementation the user agreed to build on is part of the plan: say what of it
@@ -61,7 +64,7 @@ Save the plan in the ledger, marked `awaiting approval`, with the `HEAD` commit 
 at. Show it in full in your message, ask whether to build it, and end the turn. Do not ask
 through a question dialog, which can hide the plan behind it.
 
-In plan mode the ledger cannot be written: present the plan as `starting.md` says for plan
+In plan mode the ledger must not be written: present the plan as `starting.md` says for plan
 mode, and save it in the ledger once it is approved. Do the same if the session is put in plan
 mode while a plan is waiting. A plan first written in plan mode is saved nowhere until it is
 approved, so only this session can go on with it: say that, where the rules below speak of
