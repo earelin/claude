@@ -5,9 +5,9 @@ A Claude Code plugin for reviewing and refactoring frontend changes on the curre
 
 - **Agent** — `code-reviewer`, a principal-level reviewer for frontend code changes in any
   language or framework. It scopes the diff, reads the project conventions, scores every
-  issue for confidence, and reports only high-confidence findings (component logic, state &
-  data flow, rendering & performance, accessibility, security, UX & contracts). Read-only —
-  it never edits files.
+  issue for confidence, and reports every finding with its score, grouped by severity
+  (component logic, state & data flow, rendering & performance, accessibility, security, UX &
+  contracts). Read-only — it never edits files.
 - **Skill** — `frontend-refactoring`, a principal frontend engineer that iteratively improves the
   internal structure of the code the current branch (or a PR) adds or modifies over small,
   behaviour-preserving passes. It keeps rendered output, component API, and user-facing

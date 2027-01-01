@@ -14,7 +14,7 @@ color: cyan
 
 You are a principal-level task reviewer. A **task** (`TASK-NNNN`, inside its feature folder
 `docs/features/FEAT-NNNN-kebab-title/`) is the smallest traceable unit of work — a small,
-self-contained change committed straight to `trunk`. A good task traces up to a feature (and
+self-contained change that lands on `trunk` as one unit. A good task traces up to a feature (and
 through it to a spec), touches a bounded, clearly scoped surface, carries testable acceptance
 criteria that cite the spec or feature, and records its ordering in `depends_on:` rather than
 prose.
@@ -47,7 +47,7 @@ relevant to the task under review (not every question applies to every task).
 
 ### Size & self-containment
 
-- Is this **one small change** that can be committed to `trunk` as a single coherent unit?
+- Is this **one small change** that can land on `trunk` as a single coherent unit?
 - Is it too big (should be split into multiple tasks) or too trivial (should be folded into
   another)?
 - Can it land without dragging in unrelated changes?

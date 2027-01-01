@@ -30,7 +30,8 @@ Current plugins:
 - `specs` — a `specs-review` skill.
 - `architecture` — an `architecture-review` skill.
 - `backend` — a `code-reviewer` agent (read-only, confidence-scored reviewer) plus a
-  `backend-refactoring` skill (behaviour-preserving refactorer).
+  `backend-refactoring` skill (behaviour-preserving refactorer) and a `backend-development`
+  skill (implement → review/fix loop → refactor → draft PR workflow for one backend task).
 - `frontend` — the same shape (`code-reviewer` agent, `frontend-refactoring` skill), adapted to
   client-side concerns, plus the `typescript-unit-test`/`react-component-test`/`frontend-acceptance-test` skills.
 - `devops` — the same shape (`code-reviewer` agent, `devops-refactoring` skill), for CI/CD
@@ -52,7 +53,7 @@ The `specs`, `architecture`, `backend`, `frontend`, and `devops` manifests decla
 - **Agent definitions** (`agents/*.md`) have YAML frontmatter (`name`, `description`, `tools`,
   and optionally `model`/`color`/`modelTier`/`permissionMode`) followed by a system prompt.
   `backend`, `frontend`, and `devops` share a deliberately parallel `code-reviewer` agent
-  (read-only, scores each issue 0–100 and reports only findings ≥ 26). When editing one
+  (read-only, scores each issue 0–100 and reports every finding with its score). When editing one
   plugin's `code-reviewer`, keep its counterparts in the sibling plugins in sync; they differ
   only in server-side vs. client-side vs. delivery-path framing.
 - **The `*-refactoring` skills** (`backend-refactoring`, `frontend-refactoring`,
@@ -60,6 +61,20 @@ The `specs`, `architecture`, `backend`, `frontend`, and `devops` manifests decla
   refactorer capped at five passes, gated on a known-green safety net, reporting only as a
   terminal summary. Keep the three in sync when editing one; they differ only in the
   domain lens (API/data contract vs. rendered output/component API vs. plan/pipeline graph).
+- **`backend-development`** is the one orchestrating skill: it implements a single backend
+  task, loops the `backend:code-reviewer` agent and fixes its findings, then invokes
+  `backend-refactoring` and `github-pr-create`. It hands those components an explicit scope
+  (a base commit recorded at the start) instead of relying on their default diffs, and its
+  stop rule reads the reviewer's score bands (findings count from 26 up; Critical/Important =
+  ≥ 76). When the reviewer's output format or bands, or the inputs of either skill, change,
+  update its briefs to match. Its runs are long enough to be compacted, and only the first
+  5,000 tokens of a skill survive that, so its `SKILL.md` holds just the standing rules and
+  the loop and is kept under the cap with at least a tenth to spare (about 4,420 tokens as
+  loaded; this Markdown runs near 3 characters per token, so measure after editing rather
+  than estimating). What is
+  needed at one point only lives beside it in `starting.md`, `reviewer-brief.md` and
+  `closing.md`, read on demand, and run state lives in an on-disk ledger. It has no
+  `frontend`/`devops` counterpart yet.
 - **GitHub skills** (`plugins/github/skills/github-*`) wrap `gh` CLI workflows. They share
   precondition patterns: confirm wording before anything outward-facing (PRs, issues,
   comments), never open a PR from the default branch, and accept a PR/issue number, URL, or

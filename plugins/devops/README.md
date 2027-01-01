@@ -6,10 +6,10 @@ infrastructure-as-code — on the current branch (or a pull request).
 - **Agent** — `code-reviewer`, a principal-level reviewer for pipeline and infrastructure
   changes in any tool or platform (GitHub Actions, GitLab CI, Jenkins, Argo; Terraform,
   Pulumi, CloudFormation, Kubernetes, Helm, Ansible; AWS, GCP, Azure). It scopes the diff,
-  reads the project conventions, scores every issue for confidence, and reports only
-  high-confidence findings (pipeline logic, infrastructure correctness & drift, secrets &
-  supply chain, security & least privilege, reliability & rollout safety, cost & caching).
-  Read-only — it never edits files or applies infrastructure.
+  reads the project conventions, scores every issue for confidence, and reports every
+  finding with its score, grouped by severity (pipeline logic, infrastructure correctness &
+  drift, secrets & supply chain, security & least privilege, reliability & rollout safety,
+  cost & caching). Read-only — it never edits files or applies infrastructure.
 - **Skill** — `devops-refactoring`, a principal platform engineer that iteratively improves the
   internal structure of the pipeline and infrastructure code the current branch (or a PR) adds or modifies
   over small, behaviour-preserving passes. It keeps the planned infrastructure, rendered
