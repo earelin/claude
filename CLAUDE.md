@@ -64,13 +64,18 @@ The `specs`, `architecture`, `backend`, `frontend`, and `devops` manifests decla
   launched would not be bound by the brief the `*-development` skills give it (its scope, which
   commands it may run, the tree left as found). `Bash` stays, for the diff and the project's
   checks, so there the read-only rule holds by instruction. On macOS, Linux and WSL a subagent
-  that lists `Bash` gets no Grep or Glob tool, so the prompts say to search with `grep` and
-  `find` where those are missing.
+  that lists `Bash` gets no Grep or Glob tool (unless the session was started with `--tools`
+  or `--allowedTools` naming them), so the prompts say to search with `grep` and `find` where
+  those are missing. The `*-development` skills launch a reviewer by its name, never as a
+  fork: a fork has the conversation and the session's tools, not the agent's.
 - **The `*-refactoring` skills** (`backend-refactoring`, `frontend-refactoring`,
   `devops-refactoring`) are the other parallel set — an iterative, behaviour-preserving
   refactorer capped at five passes, gated on a known-green safety net, reporting only as a
   terminal summary. Keep the three in sync when editing one; they differ only in the
   domain lens (API/data contract vs. rendered output/component API vs. plan/pipeline graph).
+  An invocation that names the refactor surface or the verification commands replaces
+  their defaults: all three `*-development` skills name the surface, and the devops one
+  names the commands too, which keeps a live read the user did not allow from running.
 - **The `*-development` skills** (`backend-development`, `frontend-development`,
   `devops-development`) are the orchestrating skills: each plans a single task and waits for
   the user to approve the plan, implements it, loops its plugin's `code-reviewer` agent and

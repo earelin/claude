@@ -33,7 +33,9 @@ in it says "None", so the reader can tell "nothing to report" from "not checked"
    plan, with the reason; and the dry-run check — what was produced and against what, and
    what it shows created, changed, replaced and destroyed, or "no dry run" and why.
 2. **Review loop** — per round: findings by severity; how many fixed, declined, deferred; the
-   result. Then why the loop ended.
+   result. Then why the loop ended, and for each review attempt that failed, what stopped it:
+   where that was the wait cap, name `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` as the setting to
+   raise.
 3. **Refactoring** — passes, termination reason, and the range of commits it made, stated as
    not reviewed. Do not repeat its report.
 4. **Open issues** — a red verification first, if any; every dry-run defect still open, from

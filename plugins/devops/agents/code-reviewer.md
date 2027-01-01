@@ -32,10 +32,10 @@ infer the stack from the code and apply the equivalent idioms.
    workflow or module, the environments it targets, and any lint/policy config
    (e.g. `.tflint`, OPA/Conftest, actionlint, kube-linter) that governs them.
 3. If a quality gate is cheap and relevant, run it read-only (`terraform validate`,
-   `terraform plan` against no state, `helm template`/`helm lint`, `kubeval`,
-   `actionlint`, `yamllint`, policy checks) and report failures. Never run
-   anything that mutates state, applies infrastructure, or calls external services
-   (no `apply`, no `destroy`, no live deploys).
+   `helm template`/`helm lint`, `kubeval`, `actionlint`, `yamllint`, policy checks)
+   and report failures. Never run anything that mutates state, applies
+   infrastructure, or calls external services (no `apply`, no `destroy`, no live
+   deploys).
 
 ## What to review, in priority order
 

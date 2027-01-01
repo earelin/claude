@@ -10,6 +10,10 @@ requirement: copy those ledger lines as they stand — what was decided, never h
 it. A decision approved only `by recommendation` is still yours, and a `spent` line is an
 earlier run's: leave both out.
 
+Launch the reviewer by its name, `backend:code-reviewer`, never as a fork of this
+conversation: a fork carries your reasoning, the earlier findings and your own tools, so it is
+neither independent nor read-only.
+
 ## Every round
 
 ```
@@ -25,9 +29,9 @@ Decided by the user for this change — part of the intent, not defects:
   <the ledger's line for each decision the user stated when approving this run's plan — or "nothing">
 
 Verification commands for this project: <commands>
-Give a long check a longer timeout. One that still does not finish while you wait for it
-(it times out, or is moved to the background) is not verified: say so, and never report
-it as passed.
+A long check may be stopped at its timeout or moved to the background before it finishes,
+even with a longer timeout. One that did not finish while you waited for it is not
+verified: say so, and never report it as passed.
 
 Leave the .backend-development/ folder unread: it holds the author's working notes and is
 not part of the change.
@@ -55,10 +59,11 @@ No commits were made since the previous review.
 
 The reviewer normally runs in the background, and its report arrives later, as a notification
 or as the reviewer's own hand-back message: until then, launch no second reviewer and put
-nothing in the report's place. Where the launch can be told to wait for the report, tell it
-to. You cannot always know whether anyone is attending the run, and an unattended one
-(`claude -p`) stops background work still running at its wait cap
-(`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`): a review lost that way is a failed attempt.
+nothing in the report's place. An interactive session usually cannot wait for a subagent and
+has no need to. Where the launch does let you wait for the report, as an unattended run
+(`claude -p`) does, wait: such a run stays open for background work only until its wait cap
+(`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`, counted from your last turn), and a review stopped
+there is a failed attempt.
 
 When it returns, check that `HEAD` is still the commit under review and
 `git status --porcelain` is still empty. Never delete or commit a file you did not write:
@@ -67,6 +72,7 @@ no longer the one reviewed — hard stop 5.
 
 A report with scored findings but no tally is usable: count them yourself. A report stating
 there are no findings is Clean. An unusable report, one on a scope other than
-`git diff <BASE>`, or a review stopped before it reported → launch the review once more; a
-failed attempt is not a round. Two failed attempts in a row are hard stop 5; if the wait cap
-stopped them, the Phase 6 report names that setting as the one to raise.
+`git diff <BASE>`, or a review stopped before it reported → note the attempt and what stopped
+it in the ledger, then launch the review once more; a failed attempt is not a round. Two
+failed attempts in a row are hard stop 5; if the wait cap stopped them, the Phase 6 report
+names that setting as the one to raise.

@@ -107,28 +107,38 @@ leading with any that would apply, deploy or publish.
 The plugin grants no permissions of its own. Unless your settings already allow them, an
 interactive run asks as it goes: to edit files, and to run `git` (fetch, branch, commit and,
 once you confirm it, push), `gh` (to read pull requests and open the draft) and the project's
-own checks. The reviewer's requests appear in your session too. Allowing a live read when the
-skill asks is not a permission rule: Claude Code can still ask when the command runs.
+own checks. The reviewer's requests appear in your session too. The skill launches the
+reviewer by name; to have that enforced rather than instructed, deny `Agent(fork)` in your
+permission settings, which stops Claude from starting any subagent as a fork of the
+conversation with the session's own tools. Allowing a live read when the skill asks is not a
+permission rule: Claude Code can still ask when the command runs.
 
 Run it in an interactive session. A non-interactive run (`claude -p`) ends after printing the
 plan, with nothing built and no live read beyond what its prompt allowed; continue it with
 your approval (`claude -p --continue "I approve the plan"`, or a new session whose prompt
-approves the saved plan). Nobody can confirm the push in such a run either, so nothing is
-pushed (no pull request is opened or updated) and the branch is left ready; the report is
-repeated in the run's last message, which may be the only one such a run prints.
+approves the saved plan). `--continue` takes up the most recent conversation in that
+directory: if another has run there since, name the run instead, with `--resume <session id>`
+(the id is in the run's `--output-format json` result). Nobody can confirm the push in such a
+run either, so nothing is pushed (no pull request is opened or updated) and the branch is left
+ready; the report is repeated in the run's last message, which may be the only one such a run
+prints.
 
 Such a run also needs:
 
 - permission to edit files and to run git, `gh` and the project's checks: nobody is there to
   answer a prompt, so what is not allowed beforehand is refused;
-- access to the plugin's own directory (`--add-dir`, or a rule that allows the read): a read
-  outside the working directories can be refused, in the default mode as in `dontAsk`, and the
-  skill stops if it cannot read its supporting files;
-- more time than the defaults give. `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` (10 minutes, `0`
-  for no cap): the skill asks each review to wait where it can, but one that runs in the
-  background all the same is stopped at the cap. `BASH_DEFAULT_TIMEOUT_MS` (2 minutes), where
-  one of the project's checks takes longer: a command still running at its timeout is moved to
-  the background, and the run can end before it finishes.
+- access to the plugin's own directory: a read outside the working directories can be refused,
+  in the default mode as in `dontAsk`, and the skill stops if it cannot read its supporting
+  files. `--add-dir <plugin directory>` is the simple way. In a `Read(...)` allow rule, write
+  an absolute path with two leading slashes (`//`) or from your home directory (`~/`): with a
+  single slash the path is taken from the settings file's own location, so the rule names a
+  different path, not the plugin's;
+- more time than the defaults give. `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` (10 minutes after
+  Claude's last turn, `0` for no cap): the skill waits for each review where it can, but a
+  review left in the background is stopped at the cap. `BASH_DEFAULT_TIMEOUT_MS` (2 minutes
+  when Claude asks for none) and `BASH_MAX_TIMEOUT_MS` (the most it can ask for, 10 minutes),
+  where one of the project's checks takes longer: a command still running at its timeout can
+  be moved to the background, and the run can end before it finishes.
 
 ## Structure
 

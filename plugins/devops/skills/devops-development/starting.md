@@ -177,12 +177,13 @@ to correct there.
    nobody can be asked (a non-interactive run), nothing is allowed: go on with the rest. With
    no such command, ask nothing.
 
-   Record in the ledger the commands that may run — they are the verification commands from
-   here on — and the others with the reason they are left out. Run those that may run for a
-   **known-green baseline**. Red → hard stop 1. A plan that shows changes before you have
-   made any is not red: save it as `building.md` says, as what was there before this run. The
-   one exception is a started implementation taken as the starting point: a half-built tree
-   may be red, so record the failures in the ledger and go on — they are Phase 3's to finish,
-   and Phase 3 still has to end green.
+   Record in the ledger the commands that may run, each in the exact form it runs in (a live
+   read with whatever keeps it from taking a lock or writing state) — they are the
+   verification commands from here on — and the others with the reason they are left out. Run
+   those that may run for a **known-green baseline**. Red → hard stop 1. A plan that shows
+   changes before you have made any is not red: save it as `building.md` says, as what was
+   there before this run. The one exception is a started implementation taken as the starting
+   point: a half-built tree may be red, so record the failures in the ledger and go on — they
+   are Phase 3's to finish, and Phase 3 still has to end green.
 
 Then continue with Phase 3 in the skill, which starts with the plan.

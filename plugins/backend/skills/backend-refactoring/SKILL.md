@@ -48,6 +48,7 @@ Maintain a cross-pass **change log** (what each pass changed and why). Before ap
 
 ### Phase 1 — Scope & safety net (once)
 
+- When the invocation names the refactor surface (a commit range such as `<base>..HEAD`) or the verification commands, those are the scope and the safety net: use exactly them, in place of the defaults below.
 - Default to the changes on the current branch: `git diff <baseBranch>...HEAD`, `git diff --name-only <baseBranch>...HEAD`. If a linked issue or PR is given instead, additionally use the `github:github-issue-read` skill for issue context and `gh pr view <n>` / `gh pr diff <n>` for the PR diff and review threads (refactor targets often live there).
 - Define the **refactor surface**: the exact files/regions this change set adds or modifies. Everything else is off-limits except minimal unavoidable call-site updates (counts toward hard stop #3).
 - Note the architecture conventions and quality gates near this code, the API/contract specs and schema it touches, plus the project's verification commands.
