@@ -22,15 +22,25 @@ Work out the single task this run builds:
   and ask which to build first.
 - **Nothing** → ask what to develop.
 
-**Branch already merged?** Whatever the unit, check the current branch's own pull request
-(`gh pr view --json state`; skip the check if `gh` is unavailable or the branch has none). If
-it has merged, the branch is finished: stop and say the run must start from the updated
-default branch. Work added here would end in a second pull request from a dead branch.
+**Is this checkout the place to build?** Task status is read from the current checkout, which
+can lag behind the remote. Whatever the unit, take these checks in order and stop at the
+first that applies. Skip one whose tool is missing (no remote, `gh` unavailable); if the
+fetch fails, say so and carry on.
 
-**Built elsewhere?** Task status is read from the current checkout, which lags behind
-unmerged work. Before building a task, check that no open pull request from another branch
-already carries it (`gh pr list --state open --search "<FEAT-NNNN> <TASK-NNNN>"`; skip the
-check if `gh` is unavailable). If one does, stop and say which.
+1. **Checkout behind.** Run `git fetch`. If the current branch is behind its upstream
+   (`git rev-list --count HEAD..@{u}`; no upstream → not behind), stop and say by how much: a
+   task that reads `todo` here may already be merged. Carry on only if the user says the
+   missing commits do not matter here. For a task, stop too if its file on the remote's
+   default branch (`git show <remote>/<default-branch>:<path>`) already reads `done`.
+2. **Branch already merged.** Look at the current branch's own pull request
+   (`gh pr view --json state,url,headRefOid`; none → skip). If it has merged, stop: name the
+   pull request, list any commits the branch holds beyond its head
+   (`git log <headRefOid>..HEAD`), and say the run must start from the updated default
+   branch — work added here would end in a second pull request from a dead branch. Carry on
+   only if the user says the branch is long-lived and still in use.
+3. **Built elsewhere.** For a task, check that no open pull request from another branch
+   already carries it (`gh pr list --state open --search "<FEAT-NNNN> <TASK-NNNN>"`). If one
+   does, stop and say which.
 
 **Resuming an `in-progress` task.** An earlier run started it. Find the commit that set it in
 progress — the newest one returned by
@@ -41,8 +51,9 @@ have been renamed since) — and take the first case that applies:
    `status:` line changing to `in-progress`; a file shown as wholly new is not this case →
    the earlier run stopped while implementing. Phase 2 records `BASE` as for a new task and
    decides what happens to the uncommitted work.
-2. **The log returns nothing** → the file has no history under this name on this branch: an
-   uncommitted rename or new file, or a rewritten history. Stop and say so.
+2. **The log returns nothing** → the search found no commit on this branch: an uncommitted
+   rename or new file, a rewritten history, or a `status:` line not written exactly
+   `status: in-progress` (the search is literal). Stop and say which.
 3. **That commit is already in the default branch** — it is an ancestor of the local default
    branch or of its remote-tracking ref (`git merge-base --is-ancestor <commit> <ref>`, once
    for each) → the earlier work has merged. Phase 2 records `BASE` as for a new task: the
@@ -56,7 +67,9 @@ the open issues and pending decisions in that run's pull request body. Keep the 
 findings and their dispositions, and rewrite the `Skill:` line (the path changes when the
 plugin is updated). Then open a new section for this run whose heading states its rule, so
 that it survives compaction — for example `## Run 2 — rounds restart at 1, own cap of five`.
-Its count of minimal rounds starts at zero.
+Its first lines give this run's branch, `BASE` and phase, filled in by Phase 2: they replace
+the earlier run's, which must not be read as current. Its count of minimal rounds starts at
+zero.
 
 Then read what governs the work: the task, the parent feature's Design and Edge cases
 sections, the ADRs in `adrs:`, the spec criteria the task cites, `docs/features/CLAUDE.md` if
@@ -69,23 +82,25 @@ and record the assumption as a pending decision.
 
 ## Phase 2 — Baseline
 
-1. **Working tree.** `git status --porcelain` should be empty. If it holds anything that is
-   neither a document this run builds from nor a started implementation of this task, stop
+1. **Working tree.** `git status --porcelain` should be empty. If it holds a started
+   implementation of this task, ask now whether to take it as the starting point. A refusal,
+   or anything that is neither that nor a document this run builds from, stops the run
    here — before any branch is created — until the user has committed or stashed it.
 2. **Branch.** If the current branch is the repository's default branch, create a working
    branch — a pull request cannot come from the default branch. Follow the project's branch
    naming; failing that, `feat/<kebab-summary>`. On any other branch, stay where you are.
 3. **What the tree held.** Now, on the working branch:
    - the feature or task documents this run builds from → commit them as their own commit;
-   - a started implementation of this task → ask whether to take it as the starting point.
-     If so, leave it uncommitted: it is the first part of Phase 3's work and is committed
-     with it, after `BASE`, so the review and the refactoring cover it. If not, stop until
-     the user has committed or stashed it.
+   - the started implementation, if taken → leave it uncommitted: it is the first part of
+     Phase 3's work and is committed with it, after `BASE`, so the review and the
+     refactoring cover it.
 4. **`BASE`.** Record the current `HEAD` commit, unless Phase 1 already fixed `BASE` for a
    resumed task. `BASE..HEAD` is this run's change set; it scopes both the review and the
    refactoring.
 5. **Ledger.** Create it as the skill's Run ledger section describes, or open the one being
-   resumed, and record the unit, its intent, the branch and `BASE`. It comes before the
+   resumed, and record the unit, its intent, the branch and `BASE` — in a resumed ledger, at
+   the top of this run's section. Record too any decision the user's prompt carries, such
+   as a finding they accept, so that it survives compaction. The ledger comes before the
    verification so that a red baseline has somewhere to be recorded.
 6. **Verification.** Find the project's local verification commands (tests, linter, type
    checker, architecture/boundary tests), record them in the ledger, and run them for a

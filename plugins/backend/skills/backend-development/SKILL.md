@@ -98,8 +98,6 @@ loop.
 - **An unchanged tree ends it too.** When nothing was committed since the previous review and
   every counted finding is a re-raised one whose disposition stands, end the loop as round 5
   does: another review would read the same tree.
-- The loop always ends on a review: the final round's findings are reported, not fixed, so no
-  unreviewed fix reaches the refactoring.
 
 ## Hard stops
 
@@ -112,7 +110,8 @@ the report; never commit a red or half-built tree to have something to push.
    module or boundary, a datastore or public-contract change, a cross-cutting pattern) that
    no feature or ADR covers. This is never a deferral.
 3. Verification cannot be brought back to green.
-4. The loop oscillates: a fix would undo what an earlier round's fix did.
+4. The loop oscillates: a fix would undo what an earlier round's fix did. Record both
+   reviewer positions as a pending decision.
 5. A review cannot be obtained: the reviewer cannot be launched, two attempts in a row
    return no usable report, or the tree changed under the review. Do not review the change
    yourself.
@@ -157,8 +156,7 @@ file means the tree is no longer the one reviewed — hard stop 5.
 
 A report with scored findings but no tally is usable: count them yourself. A report stating
 there are no findings is Clean. An unusable report, or one on a scope other than
-`git diff <BASE>` → launch the review once more; a failed attempt is not a round. A second
-failure in a row, or a reviewer that cannot be launched, is hard stop 5.
+`git diff <BASE>` → launch the review once more; a failed attempt is not a round.
 
 **4b. Classify.** Re-read the ledger, record every finding, then apply the stop rule.
 
@@ -170,14 +168,14 @@ failure in a row, or a reviewer that cannot be launched, is hard stop 5.
   it is a new finding.
 - Check each `[last-change]` mark against `git diff <PREVIOUS_REVIEW_HEAD>..HEAD` rather than
   trusting it either way.
-- If the loop ends here, go to Phase 5 without fixing this round's findings.
+- If the loop ends here, go to Phase 5 without fixing this round's findings: they are
+  reported, so that no unreviewed fix reaches the refactoring.
 
 **4c. Fix.** Triage every finding:
 
 - **Critical / Important (≥ 76)** — fix. The only exits are `declined` with concrete evidence
   (the code or test that refutes it, or proof it pre-dates `BASE`) and `deferred` because it
-  needs a decision that is the user's. A fix needing an architecturally significant decision
-  is hard stop 2.
+  needs a decision that is the user's.
 - **Low (51–75)** — fix when valid.
 - **Nitpick (26–50)** — fix when cheap and clearly right; otherwise decline.
 - **Below 26** — check each; fix only what is real and introduced since `BASE`. What
@@ -185,9 +183,7 @@ failure in a row, or a reviewer that cannot be launched, is hard stop 5.
 
 Make each fix the smallest change that resolves the finding, with a test that reproduces the
 defect first where one can exist. Run the full verification after the round's fixes: if red,
-revert the offending fix, then redo it correctly or defer the finding — never proceed on red
-(green cannot be restored at all → hard stop 3). A fix that would undo an earlier round's fix
-is hard stop 4: record both reviewer positions as a pending decision.
+revert the offending fix, then redo it correctly or defer the finding. Never proceed on red.
 
 Commit the round's fixes as one commit naming the round and the findings addressed, update
 the ledger, and start the next round at 4a. A round whose fix step changes nothing still gets
@@ -212,8 +208,5 @@ backend-development Phase 6.
 
 ### Phases 6 and 7 — Close out, report, draft pull request
 
-Re-read the ledger, then read `closing.md` and follow it to the end of the run. It holds the
-final verification, the rule for marking a task `done`, the report (open issues, pending
-decisions, observations on the design and the implementation), and the draft pull request,
-which is pushed only after the user confirms its wording. These phases run after every ending
-of the loop, hard stops included.
+Re-read the ledger, then read `closing.md` and follow it to the end of the run. These phases
+run after every ending of the loop, hard stops included.

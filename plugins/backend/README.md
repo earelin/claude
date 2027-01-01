@@ -46,16 +46,25 @@ docs/checkout.feature", or "run the backend development workflow for: …" to in
 unblocked backend task and stops after it. It is a full workflow with several review runs, not
 a tool for quick edits or small fixes.
 
-Each task is built on a short-lived working branch and ends in a draft pull request.
+Each task is built on a short-lived working branch and ends in a draft pull request. A run
+stops at the start when the checkout is behind its remote, when the branch's own pull request
+has already merged, or when another open pull request already carries the task.
+
+A task is marked `done` only when the loop ended on a review, every acceptance criterion is
+met, verification is green, and no Critical or Important finding is left unresolved — unless
+you explicitly accept that finding, in your prompt or when confirming the pull request.
+Otherwise it stays `in-progress`, the report says what would close it, and the next run of the
+feature resumes it before any other task.
 
 Run it in an interactive session. In a non-interactive run (`claude -p`) nobody can confirm the
-push, so no pull request is opened and the branch is left ready. Such a run also needs
-permission to edit files and to run git and the project's tests, and should raise
+push, so no pull request is opened and the branch is left ready; the report is repeated in the
+run's last message, the only one such a run prints. Such a run also needs permission to edit
+files and to run git and the project's tests, and should raise
 `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` (10 minutes by default, `0` for no cap): a review can
-take longer than that, and background subagents still running at the cap are stopped.
-In `dontAsk` mode a read outside the working directory is denied, which can include the
-skill's own supporting files: if the skill stops because it cannot read one, add the plugin's
-directory to the session (`--add-dir`).
+take longer than that, and background subagents still running at the cap are stopped. In
+`dontAsk` mode a read outside the working directory is denied, which can include the skill's
+own supporting files: if the skill stops because it cannot read one, add the plugin's directory
+to the session (`--add-dir`).
 
 ## Structure
 

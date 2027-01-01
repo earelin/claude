@@ -5,14 +5,17 @@ directives, ledger, stop rule and hard stops still apply here.
 
 ## Phase 6 — Close out and report
 
-Re-read the ledger. Run the full verification once more. Re-locate every open finding against
-`HEAD` — the refactoring may have moved the code.
+Re-read the ledger. Run the full verification once more. Re-locate every finding that is not
+`fixed` against `HEAD` — the refactoring may have moved the code.
 
-A finding is **open** when it was raised in the final round (those are never fixed) or is
-`deferred`. If the unit is a task file, set its `status:` to `done` only when all four hold:
-the loop ended on a review, not on a hard stop; every acceptance criterion is met;
-verification is green; and no open finding scores ≥ 76. Otherwise leave its status alone — a
-change nobody reviewed is never `done`. Commit the status change, if any.
+A finding is **unresolved** when it was raised in the final round (those are never fixed) or
+is `deferred`. If the unit is a task file, set its `status:` to `done` only when all four
+hold: the loop ended on a review, not on a hard stop; every acceptance criterion is met;
+verification is green; and no unresolved finding scores ≥ 76, except one the user has
+explicitly accepted. Their acceptance comes from the prompt or from an answer during the
+run — never from your own `declined`, and never inferred; record it in the ledger, and keep
+the finding in the report, marked accepted. Otherwise leave the status alone — a change
+nobody reviewed is never `done`. Commit the status change, if any.
 
 Then print the report **as a summary in the terminal**, not to a file. A section with nothing
 in it says "None", so the reader can tell "nothing to report" from "not checked".
@@ -24,8 +27,8 @@ in it says "None", so the reader can tell "nothing to report" from "not checked"
 3. **Refactoring** — passes, termination reason, and the range of commits it made, stated as
    not reviewed. Do not repeat its report.
 4. **Open issues** — a red verification first, if any; every finding not `fixed`, with score
-   and location (the final round's, the deferred, the declined with their evidence); unmet
-   acceptance criteria; work left to other domains.
+   and location (the final round's, the deferred, the declined with their evidence, and any
+   the user accepted, marked so); unmet acceptance criteria; work left to other domains.
 5. **Pending decisions** — each with its options, what you assumed meanwhile, and what
    changes if it is decided the other way.
 6. **Observations on the design** — gaps and contradictions in the feature, task, spec, or
@@ -34,7 +37,9 @@ in it says "None", so the reader can tell "nothing to report" from "not checked"
    coverage, debt left behind, recommended follow-ups.
 8. **Next** — the next unblocked task of the feature, and where the next run must start: on
    this branch (it stacks on this pull request) or from the default branch once this one has
-   merged.
+   merged. If the task stays `in-progress`, say what would close it — a fix, a decision, or
+   the user accepting a finding — and that the next run of this feature resumes this task
+   before any other.
 
 ## Phase 7 — Draft pull request
 
@@ -47,11 +52,14 @@ Re-read the ledger and build this run's pull request text from the Phase 6 repor
 built, with links to the task and feature documents; acceptance criteria and their evidence;
 how the review loop ended; open issues; pending decisions; observations. Name the feature and
 task ids in plain text, not only inside links, so a later run's search for them finds this
-pull request. If the branch holds commits before `BASE` that are not on the base branch
-(`git log <base-branch>..<BASE>`), list them as not covered by this run's review.
+pull request. If the branch holds commits before `BASE` that are not on the base branch as
+the remote has it (`git log <remote>/<base-branch>..<BASE>`), list them as not covered by
+this run's review.
 
 Before anything is pushed, show what will go out and wait for confirmation — a pull request
-is outward-facing:
+is outward-facing. If the answer also accepts an unresolved finding, apply Phase 6's `done`
+rule again, commit, and bring the text up to date before pushing. Take the first case that
+applies:
 
 1. **The branch already has an open pull request** (`gh pr view --json url,state,isDraft`;
    a merged or closed one does not count) → show the commits to push and the section you
@@ -73,9 +81,13 @@ is outward-facing:
    there is no remote, or `gh` is not authenticated → push nothing. Say the pull request was
    not created and why, and leave the branch ready.
 
-## Closing the run — the ledger
+## Closing the run — the ledger and the last message
 
 This comes after Phase 7 whichever of its cases applied, and instead of Phase 7 when it was
 skipped: the run is not over until the ledger is dealt with. Delete the ledger file — unless
 the unit is a task left `in-progress`, in which case keep it for the run that resumes it.
-Then end the run with the pull request URL, or with the reason there is none.
+
+Then end the run with the pull request URL, or with the reason there is none. When there is
+none for any reason but the user declining it, repeat the Phase 6 report in that last
+message, above the reason: a non-interactive run prints only its last message, and the
+report would otherwise be lost with the ledger.
