@@ -85,13 +85,20 @@ plan, with nothing built; continue it with your approval
 (`claude -p --continue "I approve the plan"`, or a new session whose prompt approves the saved
 plan). Nobody can confirm the push in such a run either, so nothing is pushed (no pull request
 is opened or updated) and the branch is left ready; the report is repeated in the run's last
-message, which may be the only one such a run prints. Such a run also needs permission to edit
-files and to run git, `gh` and the project's tests, and should raise
-`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` (10 minutes by default, `0` for no cap): the skill
-waits for each review in such a run, but a review that runs in the background all the same is
-stopped if it takes longer than the cap. In `dontAsk` mode a read outside the working
-directory is denied, which can include the skill's own supporting files: if the skill stops
-because it cannot read one, add the plugin's directory to the session (`--add-dir`).
+message, which may be the only one such a run prints.
+
+Such a run also needs:
+
+- permission to edit files and to run git, `gh` and the project's tests: nobody is there to
+  answer a prompt, so what is not allowed beforehand is refused;
+- access to the plugin's own directory (`--add-dir`, or a rule that allows the read): a read
+  outside the working directories can be refused, in the default mode as in `dontAsk`, and the
+  skill stops if it cannot read its supporting files;
+- more time than the defaults give. `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` (10 minutes, `0`
+  for no cap): the skill asks each review to wait where it can, but one that runs in the
+  background all the same is stopped at the cap. `BASH_DEFAULT_TIMEOUT_MS` (2 minutes), where
+  one of the project's tests takes longer: a command still running at its timeout is moved to
+  the background, and the run can end before it finishes.
 
 ## Structure
 

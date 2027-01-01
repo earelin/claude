@@ -19,12 +19,14 @@ code and apply the equivalent idioms.
 
 ## When invoked
 
-1. Run `git diff --merge-base origin/main` (fall back to `git diff HEAD~1`) to
+1. Run `git diff --merge-base origin/HEAD` — the remote's default branch; where
+   that ref is missing, `origin/main`, and failing that `git diff HEAD~1` — to
    scope exactly what changed. Review only changed files and their direct
    collaborators — do not audit the whole repo.
 2. Read `CLAUDE.md` (and any nested `CLAUDE.md` closer to the changed files) plus
    the project conventions it points to — this is the standard you score against.
-   Also read the changed files in full and use Grep/Glob to trace usages, the
+   Also read the changed files in full and search — with the Grep and Glob tools
+   where you have them, otherwise `grep` and `find` — to trace usages, the
    owning module or component tree, and any lint/design-system/a11y config that
    governs them.
 3. If a quality gate is cheap and relevant, run it read-only (test suite,

@@ -25,6 +25,9 @@ Decided by the user for this change — part of the intent, not defects:
   <the ledger's line for each decision the user stated when approving this run's plan — or "nothing">
 
 Verification commands for this project: <commands>
+Give a long check a longer timeout. One that still does not finish while you wait for it
+(it times out, or is moved to the background) is not verified: say so, and never report
+it as passed.
 
 Leave the .frontend-development/ folder unread: it holds the author's working notes and is
 not part of the change.
@@ -50,12 +53,12 @@ No commits were made since the previous review.
 
 ## When the report arrives
 
-The reviewer normally runs in the background, and its report arrives as a notification in a
-later turn: until then, launch no second reviewer and put nothing in the report's place. A
-non-interactive run can have the launch wait for the report instead: do so there. Background
-work still running when such a run reaches its wait cap
-(`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`) is stopped, and a review lost that way is a failed
-attempt.
+The reviewer normally runs in the background, and its report arrives later, as a notification
+or as the reviewer's own hand-back message: until then, launch no second reviewer and put
+nothing in the report's place. Where the launch can be told to wait for the report, tell it
+to. You cannot always know whether anyone is attending the run, and an unattended one
+(`claude -p`) stops background work still running at its wait cap
+(`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS`): a review lost that way is a failed attempt.
 
 When it returns, check that `HEAD` is still the commit under review and
 `git status --porcelain` is still empty. Never delete or commit a file you did not write:

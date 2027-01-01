@@ -53,7 +53,7 @@ The `specs`, `architecture`, `backend`, `frontend`, and `devops` manifests decla
   `## Review criteria` grouped into `###` themed subsections of checklist questions. Match
   this style when adding or editing review skills.
 - **Agent definitions** (`agents/*.md`) have YAML frontmatter (`name`, `description`, `tools`,
-  and optionally `model`/`effort`/`color`/`modelTier`) followed by a system prompt. Claude Code
+  and optionally `model`/`effort`/`color`) followed by a system prompt. Claude Code
   ignores `permissionMode` in a plugin's agents, so an agent is held only by its `tools` list
   and its prompt.
   `backend`, `frontend`, and `devops` share a deliberately parallel `code-reviewer` agent
@@ -63,7 +63,9 @@ The `specs`, `architecture`, `backend`, `frontend`, and `devops` manifests decla
   `Read, Grep, Glob, Bash`: no editing tool, and no `Task`/`Agent`, since a subagent a reviewer
   launched would not be bound by the brief the `*-development` skills give it (its scope, which
   commands it may run, the tree left as found). `Bash` stays, for the diff and the project's
-  checks, so there the read-only rule holds by instruction.
+  checks, so there the read-only rule holds by instruction. On macOS, Linux and WSL a subagent
+  that lists `Bash` gets no Grep or Glob tool, so the prompts say to search with `grep` and
+  `find` where those are missing.
 - **The `*-refactoring` skills** (`backend-refactoring`, `frontend-refactoring`,
   `devops-refactoring`) are the other parallel set — an iterative, behaviour-preserving
   refactorer capped at five passes, gated on a known-green safety net, reporting only as a

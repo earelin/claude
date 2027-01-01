@@ -38,6 +38,9 @@ Optional flags:
 
 - `--base <branch>` — target branch to merge into (defaults to the repo default branch).
 - `--draft` — open as a draft PR.
+- `--head <branch>`, or `<owner>:<branch>` for a fork — name the head branch when `gh` cannot
+  tell which repository holds it, as with several remotes. With it, `gh` skips its own push
+  and fork prompts.
 - `--reviewer <user>` — request reviewers (repeatable).
 - `--label <name>` — apply labels (repeatable).
 - `--fill` — derive the title and body from the branch's commits (handy when commits are

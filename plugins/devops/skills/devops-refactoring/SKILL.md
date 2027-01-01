@@ -50,7 +50,7 @@ Maintain a cross-pass **change log** (what each pass changed and why). Before ap
 
 ### Phase 1 — Scope & safety net (once)
 
-- Default to the changes on the current branch: `git diff <baseBranch>...HEAD`, `git diff --name-only <baseBranch>...HEAD`. If a linked issue or PR is given instead, additionally use the `github-issue-read` skill for issue context and `gh pr view <n>` / `gh pr diff <n>` for the PR diff and review threads (refactor targets often live there).
+- Default to the changes on the current branch: `git diff <baseBranch>...HEAD`, `git diff --name-only <baseBranch>...HEAD`. If a linked issue or PR is given instead, additionally use the `github:github-issue-read` skill for issue context and `gh pr view <n>` / `gh pr diff <n>` for the PR diff and review threads (refactor targets often live there).
 - Define the **refactor surface**: the exact files/regions this change set adds or modifies (workflows, modules, manifests, templates, variable files). Everything else is off-limits except minimal unavoidable reference updates (counts toward hard stop #3).
 - Note the policy conventions and quality gates near this code (`.tflint.hcl`, OPA/Conftest, actionlint, kube-linter, yamllint), the environments and backends it targets, plus the project's verification commands.
 - Capture a **known-green baseline** with read-only commands: `terraform validate` + `terraform plan` (no apply), `helm template`/`helm lint`, `kustomize build`, `actionlint`, `yamllint`, policy checks. Save the rendered plan/output as the equivalence reference. Record it.
