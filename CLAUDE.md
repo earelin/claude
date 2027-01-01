@@ -31,9 +31,11 @@ Current plugins:
 - `architecture` — an `architecture-review` skill.
 - `backend` — a `code-reviewer` agent (read-only, confidence-scored reviewer) plus a
   `backend-refactoring` skill (behaviour-preserving refactorer) and a `backend-development`
-  skill (implement → review/fix loop → refactor → draft PR workflow for one backend task).
+  skill (approved plan → implement → review/fix loop → refactor → draft PR workflow for one
+  backend task).
 - `frontend` — the same shape (`code-reviewer` agent, `frontend-refactoring` skill), adapted to
-  client-side concerns, plus the `typescript-unit-test`/`react-component-test`/`frontend-acceptance-test` skills.
+  client-side concerns (`frontend-development` included), plus the
+  `typescript-unit-test`/`react-component-test`/`frontend-acceptance-test` skills.
 - `devops` — the same shape (`code-reviewer` agent, `devops-refactoring` skill), for CI/CD
   pipeline and infrastructure-as-code changes.
 
@@ -61,20 +63,32 @@ The `specs`, `architecture`, `backend`, `frontend`, and `devops` manifests decla
   refactorer capped at five passes, gated on a known-green safety net, reporting only as a
   terminal summary. Keep the three in sync when editing one; they differ only in the
   domain lens (API/data contract vs. rendered output/component API vs. plan/pipeline graph).
-- **`backend-development`** is the one orchestrating skill: it implements a single backend
-  task, loops the `backend:code-reviewer` agent and fixes its findings, then invokes
-  `backend-refactoring` and `github-pr-create`. It hands those components an explicit scope
-  (a base commit recorded at the start) instead of relying on their default diffs, and its
-  stop rule reads the reviewer's score bands (findings count from 26 up; Critical/Important =
-  ≥ 76). When the reviewer's output format or bands, or the inputs of either skill, change,
-  update its briefs to match. Its runs are long enough to be compacted, and only the first
-  5,000 tokens of a skill survive that, so its `SKILL.md` holds just the standing rules and
-  the loop and is kept under the cap with at least a tenth to spare (about 4,420 tokens as
-  loaded; this Markdown runs near 3 characters per token, so measure after editing rather
-  than estimating). What is
-  needed at one point only lives beside it in `starting.md`, `reviewer-brief.md` and
-  `closing.md`, read on demand, and run state lives in an on-disk ledger. It has no
-  `frontend`/`devops` counterpart yet.
+- **The `*-development` skills** (`backend-development`, `frontend-development`) are the
+  orchestrating skills: each plans a single task and waits for the user to approve the plan,
+  implements it, loops its plugin's `code-reviewer` agent and fixes the findings, then invokes
+  its plugin's `*-refactoring` skill and `github-pr-create`. They hand those components an
+  explicit scope (a base commit recorded at the start) instead of relying on their default
+  diffs, and their stop rule reads the reviewer's score bands (findings count from 26 up;
+  Critical/Important = ≥ 76). When a reviewer's output format or bands, or the inputs of any of
+  those skills, change, update the briefs to match.
+  - Keep the two in sync when editing one. They differ only in the domain lens (the trigger in
+    the description, what Phase 1 reads and asks about, what the plan covers, what counts as
+    architecturally significant, what the baseline runs) and in what only the frontend has:
+    `building.md` (what counts as built, choice of test skill, snapshot rule, browser check),
+    the places that refer to it, and the browser check's part in the `done` rule and the
+    report. Each names the other as the skill for the other domain. `devops` has no
+    counterpart yet.
+  - Their runs are long enough to be compacted, and only the first 5,000 tokens of a skill
+    survive that, so each `SKILL.md` holds just the standing rules and the loop and is kept
+    under the cap with at least a tenth to spare: about 4,390 (backend) and 4,490 (frontend)
+    tokens as loaded — the whole file, frontmatter included, with `${CLAUDE_SKILL_DIR}`
+    expanded to an installed path and the base-directory line Claude Code puts before it. The
+    frontend one has almost no room left. This Markdown runs near 3 characters per token, so
+    measure after editing rather than estimating.
+  - What is needed at one point only lives beside it in `starting.md`, `planning.md`,
+    `building.md` (frontend), `reviewer-brief.md` (the brief, and how a returned report is
+    checked) and `closing.md`, read on demand, and run state, the approved plan and the
+    decisions settled with it included, lives in an on-disk ledger.
 - **GitHub skills** (`plugins/github/skills/github-*`) wrap `gh` CLI workflows. They share
   precondition patterns: confirm wording before anything outward-facing (PRs, issues,
   comments), never open a PR from the default branch, and accept a PR/issue number, URL, or
