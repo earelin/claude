@@ -27,16 +27,21 @@ can lag behind the remote. Whatever the unit, take these checks in order and sto
 first that applies. Skip one whose tool is missing (no remote, `gh` unavailable); if the
 fetch fails, say so and carry on.
 
-1. **Checkout behind.** Run `git fetch`. If the current branch is behind its upstream
-   (`git rev-list --count HEAD..@{u}`; no upstream, or a working branch whose upstream is the
-   default branch → not behind), stop and say by how much: a task that reads `todo` here may
-   already be merged. Carry on only if the user says the missing commits do not matter here.
-   For a task, stop too if its file on the remote's default branch
+1. **Checkout behind.** Run `git fetch`, then compare the current branch with its upstream
+   (`git rev-list --count HEAD..@{u}`):
+   - no upstream, or a detached `HEAD` → nothing to compare; go on;
+   - a branch other than the default branch whose upstream is the default branch (a
+     worktree or feature branch cut from it) → not behind, whatever the count;
+   - otherwise, a count above zero → stop and say by how much: a task that reads `todo`
+     here may already be merged. This includes the default branch itself, not pulled.
+     Carry on only if the user says the missing commits do not matter here.
+
+   For a task, on any branch, stop too if its file on the remote's default branch
    (`git show <remote>/<default-branch>:<path>`; absent there → not done) already reads
    `done`.
 2. **Branch already merged.** Look at the current branch's own pull request
-   (`gh pr view --json state,url,headRefOid`; none → skip). If it has merged, stop: name the
-   pull request, list any commits the branch holds beyond its head
+   (`gh pr view --json state,url,headRefOid`; none, or a detached `HEAD` → skip). If it has
+   merged, stop: name the pull request, list any commits the branch holds beyond its head
    (`git log <headRefOid>..HEAD`), and say the run must start from the updated default
    branch — work added here would end in a second pull request from a dead branch. Carry on
    only if the user says the branch is long-lived and still in use.
@@ -102,8 +107,8 @@ and record the assumption as a pending decision.
    refactoring.
 5. **Ledger.** Create it as the skill's Run ledger section describes, or open the one being
    resumed, and record the unit, its intent, the branch and `BASE` — in a resumed ledger, at
-   the top of this run's section. Record too any decision the user's prompt carries, such
-   as a defect they accept, so that it survives compaction. The ledger comes before the
+   the top of this run's section. Record too, in the user's own words, any decision the
+   prompt carries, such as a defect they accept, so that it survives compaction. The ledger comes before the
    verification so that a red baseline has somewhere to be recorded.
 6. **Verification.** Find the project's local verification commands (tests, linter, type
    checker, architecture/boundary tests), record them in the ledger, and run them for a

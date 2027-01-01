@@ -69,7 +69,7 @@ The `specs`, `architecture`, `backend`, `frontend`, and `devops` manifests decla
   ≥ 76). When the reviewer's output format or bands, or the inputs of either skill, change,
   update its briefs to match. Its runs are long enough to be compacted, and only the first
   5,000 tokens of a skill survive that, so its `SKILL.md` holds just the standing rules and
-  the loop and is kept under the cap with at least a tenth to spare (about 4,370 tokens as
+  the loop and is kept under the cap with at least a tenth to spare (about 4,430 tokens as
   loaded; this Markdown runs near 3 characters per token, so measure after editing rather
   than estimating). What is
   needed at one point only lives beside it in `starting.md`, `reviewer-brief.md` and

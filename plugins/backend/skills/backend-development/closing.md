@@ -54,17 +54,27 @@ pull request. If the branch holds commits before `BASE` that are not on the base
 the remote has it (`git log <remote>/<base-branch>..<BASE>`), list them as not covered by
 this run's review.
 
-Take the first case that applies. Nothing is pushed until the user has seen what will go out
-and confirmed it — a pull request is outward-facing. If their answer also accepts an
-unresolved finding, mark it `accepted` in the ledger, apply Phase 6's `done` rule again,
-commit, and bring the text up to date before pushing.
+Nothing is pushed until the user has seen what will go out and confirmed it — a pull request
+is outward-facing. When you ask, in cases 2 and 3 below:
+
+- Ask about the push only. Never fold an acceptance into the question; a plain yes accepts
+  nothing.
+- If the answer also accepts an unresolved finding by naming it, mark it `accepted` in the
+  ledger, apply Phase 6's `done` rule again, commit, and bring the text up to date before
+  pushing.
+- If the user declines, push nothing and leave the branch ready. Say the pull request was
+  not updated, with its URL (case 2), or not created (case 3).
+
+Take the first case that applies:
 
 1. **No pull request can be opened** — nobody can be asked (a non-interactive run), there is
-   no remote, or `gh` is not authenticated (`gh auth status`) → push nothing. Say the pull
-   request was not created and why, and leave the branch ready.
+   no remote, or `gh` has no working login for the remote's host
+   (`gh auth status --active --hostname <host>`) → push nothing. Say the pull request was
+   not created and why, and leave the branch ready.
 2. **The branch already has an open pull request** (`gh pr view --json url,state,isDraft`;
    a merged or closed one does not count) → show the commits to push and the section you
-   will append to its body. On confirmation, push, then update the body
+   will append to its body. On confirmation, push with `git push -u <remote> HEAD` (never a
+   bare `git push`, which can target another branch), then update the body
    (`gh pr edit --body-file -` with the existing body plus the new section). If it is not a
    draft, say so and leave that alone. Never open a second pull request.
 3. **Otherwise** → show the title (the unit of work, in the project's commit/PR style) and
@@ -79,16 +89,13 @@ commit, and bring the text up to date before pushing.
    backend-development and close the run.
    ```
 
-If the user declines in case 2 or 3, push nothing, say the pull request was not created, and
-leave the branch ready.
-
 ## Closing the run — the ledger and the last message
 
 This comes after Phase 7 whichever of its cases applied, and instead of Phase 7 when it was
 skipped: the run is not over until the ledger is dealt with. Delete the ledger file — unless
 the unit is a task left `in-progress`, in which case keep it for the run that resumes it.
 
-Then end the run with the pull request URL, or with the reason there is none. When there is
-none for any reason but the user declining it, repeat the Phase 6 report in that last
-message, above the reason: a non-interactive run prints only its last message, and the
-report would otherwise be lost with the ledger.
+Then end the run with the pull request URL, or with the reason none was opened or updated.
+When nothing was pushed for any reason but the user declining, repeat the Phase 6 report in
+that last message, above the reason: a non-interactive run prints only its last message, and
+the report would otherwise be lost with the ledger.

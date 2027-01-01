@@ -71,7 +71,8 @@ variable, write this skill's base directory instead). Then:
   its disposition — `fixed`, `declined` (with the evidence), `deferred` (needs a decision
   that is the user's, or is outside the task), or `accepted` (the user said explicitly, in
   the prompt or an answer, to leave it — never inferred, never your own call);
-- assumptions made where the requirement was silent, pending decisions, and work left to
+- decisions the user gave, in their own words (a defect they accept, a stop they lifted);
+  assumptions made where the requirement was silent, pending decisions, and work left to
   other domains;
 - design observations: gaps, contradictions, places the design could not be followed.
 
@@ -130,7 +131,7 @@ describes); a working branch that is not the default branch; `BASE` recorded, wi
 1. If the unit is a task file, set its `status:` to `in-progress`.
 2. Build the smallest change that satisfies the acceptance criteria, following the feature's
    design, the governing ADRs, and the surrounding code's conventions. On a resumed task,
-   start from the ledger's open issues.
+   start from the ledger's open issues, except those the user `accepted`.
 3. Give each acceptance criterion a test that asserts observable behaviour, at the level
    where it can actually fail — the data and API boundaries, not only units.
 4. No drive-by cleanup — refactoring is Phase 5. Work implied for other domains goes in the
@@ -174,9 +175,10 @@ there are no findings is Clean. An unusable report, or one on a scope other than
 
 **4c. Fix.** Triage every finding the user has not `accepted`:
 
-- **Critical / Important (≥ 76)** — fix. The only exits are `declined` with concrete evidence
-  (the code or test that refutes it, or proof it pre-dates `BASE`), `deferred` because it
-  needs a decision that is the user's, and hard stop 2.
+- **Critical / Important (≥ 76)** — fix. The only dispositions besides `fixed` are `declined`
+  with concrete evidence (the code or test that refutes it, or proof it pre-dates `BASE`)
+  and `deferred` because it needs a decision that is the user's; an architectural decision
+  is hard stop 2, not a deferral.
 - **Low (51–75)** — fix when valid.
 - **Nitpick (26–50)** — fix when cheap and clearly right; otherwise decline.
 - **Below 26** — check each; fix only what is real and introduced since `BASE`. What
