@@ -15,8 +15,15 @@ Open a new pull request with the `gh` CLI.
 3. **Push the branch** so the remote has it:
 
    ```
-   git push -u origin HEAD
+   git push -u <remote> HEAD
    ```
+
+   `<remote>` is the first of these that applies: the one the user or the calling skill
+   named; the branch's push remote (`git config branch.<branch>.pushRemote`, then
+   `git config remote.pushDefault`); the remote that already holds this branch (its
+   upstream, when that is a branch of the same name, not the base branch it was cut from);
+   the repository's only remote; `origin`. With several remotes and none of these, ask
+   which. In a fork workflow it is the fork, never the repository the pull request targets.
 
 4. Gather a clear **title** and **body**. If the user was vague, draft them and confirm the
    wording first — a PR is outward-facing.
@@ -31,6 +38,9 @@ Optional flags:
 
 - `--base <branch>` — target branch to merge into (defaults to the repo default branch).
 - `--draft` — open as a draft PR.
+- `--head <branch>`, or `<owner>:<branch>` for a fork — name the head branch when `gh` cannot
+  tell which repository holds it, as with several remotes. With it, `gh` skips its own push
+  and fork prompts.
 - `--reviewer <user>` — request reviewers (repeatable).
 - `--label <name>` — apply labels (repeatable).
 - `--fill` — derive the title and body from the branch's commits (handy when commits are

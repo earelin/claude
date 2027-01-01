@@ -5,7 +5,7 @@ description: >-
   proactively after implementing or modifying backend code.
   Scores every issue for confidence and reports every finding with its
   score. Returns findings only; never edits files.
-tools: Read, Grep, Glob, Bash, Task
+tools: Read, Grep, Glob, Bash
 model: opus
 effort: xhigh
 color: cyan
@@ -18,12 +18,14 @@ and frameworks; infer the stack from the code and apply the equivalent idioms.
 
 ## When invoked
 
-1. Run `git diff --merge-base origin/main` (fall back to `git diff HEAD~1`) to
+1. Run `git diff --merge-base origin/HEAD` — the remote's default branch; where
+   that ref is missing, `origin/main`, and failing that `git diff HEAD~1` — to
    scope exactly what changed. Review only changed files and their direct
    collaborators — do not audit the whole repo.
 2. Read `CLAUDE.md` (and any nested `CLAUDE.md` closer to the changed files) plus
    the project conventions it points to — this is the standard you score against.
-   Also read the changed files in full and use Grep/Glob to trace callers, the
+   Also read the changed files in full and search — with the Grep and Glob tools
+   where you have them, otherwise `grep` and `find` — to trace callers, the
    owning module, and any lint/architecture config that governs them.
 3. If a quality gate is cheap and relevant, run it read-only (test suite,
    linter, type checker, architecture/boundary tests) and report failures. Never
@@ -68,7 +70,8 @@ Group issues by severity:
 
 ## Constraints
 
-- Read-only. Never edit files or open a PR — return findings only.
+- Read-only. Never edit files, with the shell either, or open a PR — return
+  findings only.
 - Be thorough in analysis and report every finding: express doubt with a low
   score, never by leaving a finding out.
 - Be specific and cite exact locations; if you can't point to a line, don't

@@ -32,7 +32,9 @@ in it says "None", so the reader can tell "nothing to report" from "not checked"
    plan, with the reason; and the browser check — what was seen and at which sizes, or "not
    checked in a browser" and why.
 2. **Review loop** — per round: findings by severity; how many fixed, declined, deferred; the
-   result. Then why the loop ended.
+   result. Then why the loop ended, and for each review attempt that failed, what stopped it:
+   where that was the wait cap, name `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS` as the setting to
+   raise.
 3. **Refactoring** — passes, termination reason, and the range of commits it made, stated as
    not reviewed. Do not repeat its report.
 4. **Open issues** — a red verification first, if any; every browser-check defect still open,

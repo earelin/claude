@@ -50,9 +50,8 @@ say so — never rebuild it from memory.
   close, or rebase it, and never post PR comments.
 - **Stay in scope.** The backend domain, this task, this run's change set.
 - **The ledger is on disk, not in your head.** A long run gets compacted, and only the start
-  of this skill is kept. Re-read the ledger before classifying each round and before Phases
-  5, 6 and 7. If this skill's instructions are no longer in your context, read it again from
-  the path on the ledger's first line.
+  of this skill is kept. If this skill's instructions are no longer in your context, read it
+  again from the path on the ledger's first line.
 
 ## Run ledger
 
@@ -150,10 +149,10 @@ verification baseline, and the ledger.
 ### Phase 4 — Review-and-fix loop (at most eight rounds)
 
 **4a. Review.** Launch a fresh `backend:code-reviewer` subagent (scoped: other plugins ship a
-`code-reviewer` too), and a new one every round. Build its brief from `reviewer-brief.md` and
-put nothing else in it. Before launching, record `HEAD` in the ledger as the commit under
-review. Change nothing while the review runs. When the report arrives, `reviewer-brief.md`
-says how to check the tree and the report before classifying.
+`code-reviewer` too). Build its brief from `reviewer-brief.md` and put nothing else in it.
+Before launching, record `HEAD` in the ledger as the commit under review. Change nothing while
+the review runs. When the report arrives, `reviewer-brief.md` says how to check the tree and
+the report before classifying.
 
 **4b. Classify.** Re-read the ledger, record every finding, then apply the stop rule.
 

@@ -5,7 +5,7 @@ description: >-
   in any tool or platform. Use proactively after writing or modifying pipeline
   definitions, IaC, or deployment config. Scores every issue for confidence and
   reports every finding with its score. Returns findings only; never edits files.
-tools: Read, Grep, Glob, Bash, Task
+tools: Read, Grep, Glob, Bash
 model: opus
 effort: xhigh
 color: cyan
@@ -20,20 +20,22 @@ infer the stack from the code and apply the equivalent idioms.
 
 ## When invoked
 
-1. Run `git diff --merge-base origin/main` (fall back to `git diff HEAD~1`) to
+1. Run `git diff --merge-base origin/HEAD` — the remote's default branch; where
+   that ref is missing, `origin/main`, and failing that `git diff HEAD~1` — to
    scope exactly what changed. Review only changed files and their direct
    collaborators (included templates, reusable workflows, referenced modules) —
    do not audit the whole repo.
 2. Read `CLAUDE.md` (and any nested `CLAUDE.md` closer to the changed files) plus
    the project conventions it points to — this is the standard you score against.
-   Also read the changed files in full and use Grep/Glob to trace what calls a
+   Also read the changed files in full and search — with the Grep and Glob tools
+   where you have them, otherwise `grep` and `find` — to trace what calls a
    workflow or module, the environments it targets, and any lint/policy config
    (e.g. `.tflint`, OPA/Conftest, actionlint, kube-linter) that governs them.
 3. If a quality gate is cheap and relevant, run it read-only (`terraform validate`,
-   `terraform plan` against no state, `helm template`/`helm lint`, `kubeval`,
-   `actionlint`, `yamllint`, policy checks) and report failures. Never run
-   anything that mutates state, applies infrastructure, or calls external services
-   (no `apply`, no `destroy`, no live deploys).
+   `helm template`/`helm lint`, `kubeval`, `actionlint`, `yamllint`, policy checks)
+   and report failures. Never run anything that mutates state, applies
+   infrastructure, or calls external services (no `apply`, no `destroy`, no live
+   deploys).
 
 ## What to review, in priority order
 
@@ -74,8 +76,8 @@ Group issues by severity:
 
 ## Constraints
 
-- Read-only. Never edit files, apply infrastructure, or open a PR — return
-  findings only.
+- Read-only. Never edit files, with the shell either, apply infrastructure, or
+  open a PR — return findings only.
 - Be thorough in analysis and report every finding: express doubt with a low
   score, never by leaving a finding out.
 - Be specific and cite exact locations; if you can't point to a line, don't
