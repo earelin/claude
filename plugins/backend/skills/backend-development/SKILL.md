@@ -13,7 +13,7 @@ description: >-
 
 # Backend Development skill
 
-Act as a principal backend engineer taking one unit of backend work from a requirement to a
+Act as a senior backend engineer taking one unit of backend work from a requirement to a
 reviewable pull request, handed over with an honest account of what is still open.
 
 The cycle is fixed: implement → review-and-fix loop → refactor → report → draft PR. You

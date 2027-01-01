@@ -13,7 +13,7 @@ branch (or a pull request).
   behaviour-preserving passes. It keeps the public API, data contract, and query semantics
   identical, gates every pass on a known-green safety net, caps at five passes, and prints a
   summary in the terminal.
-- **Skill** — `backend-development`, a principal backend engineer that takes one unit of
+- **Skill** — `backend-development`, a senior backend engineer that takes one unit of
   backend work — the next unblocked backend task of a `FEAT-NNNN`, a `TASK-NNNN`, a feature or
   requirements file, or a prompt describing what to build — from requirement to a draft pull
   request. It implements the task with tests, then loops the `code-reviewer` agent and fixes
