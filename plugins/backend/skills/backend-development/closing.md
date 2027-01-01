@@ -10,16 +10,22 @@ Re-read the ledger. Run the full verification once more. Re-locate every finding
 
 A finding is **unresolved** when it was raised in the final round (those are never fixed) or
 is `deferred` — unless the user has `accepted` it, which only they can do (the skill's Run
-ledger says what counts). If the unit is a task file, set its `status:` to `done` only when
-all four hold: the loop ended on a review, not on a hard stop; every acceptance criterion is
-met; verification is green; and no unresolved finding scores ≥ 76. Otherwise leave the
-status alone — a change nobody reviewed is never `done`. Commit the status change, if any.
+ledger says what counts), or it only disputes a decision they `stated` when approving this
+run's plan (4b). If the unit is a task file, set its `status:` to `done` only when all four
+hold: the loop ended on a review, not on a hard stop; every acceptance criterion is met;
+verification is green; and no unresolved finding scores ≥ 76. A criterion the user dropped for
+good, in a `stated` line of this run's plan, is not counted; one they postponed is unmet.
+Otherwise leave the status alone — a change nobody reviewed is never `done`. Commit the status
+change, if any.
 
 Then print the report **as a summary in the terminal**, not to a file. A section with nothing
 in it says "None", so the reader can tell "nothing to report" from "not checked".
 
-1. **Outcome** — the unit of work, the `BASE..HEAD` range and its commits, and each
-   acceptance criterion with the test or code that evidences it (or that it is unmet).
+1. **Outcome** — the unit of work, the `BASE..HEAD` range and its commits, and each acceptance
+   criterion with the test or code that evidences it (or that it is unmet, or that the user
+   dropped it, or postponed it and until what). Then the decisions the plan's approval
+   settled, each marked `stated` or `by recommendation`, and every departure from the approved
+   plan, with the reason.
 2. **Review loop** — per round: findings by severity; how many fixed, declined, deferred; the
    result. Then why the loop ended.
 3. **Refactoring** — passes, termination reason, and the range of commits it made, stated as
@@ -35,9 +41,9 @@ in it says "None", so the reader can tell "nothing to report" from "not checked"
    coverage, debt left behind, recommended follow-ups.
 8. **Next** — the next unblocked task of the feature, and where the next run must start: on
    this branch (it stacks on this pull request) or from the default branch once this one has
-   merged. If the task stays `in-progress`, say what would close it — a fix, a decision, or
-   the user accepting a finding — and that the next run of this feature resumes this task
-   before any other.
+   merged. If the task stays `in-progress`, say what would close it — a fix, a decision, what
+   a postponed criterion waits for, or the user accepting a finding — and that the next run of
+   this feature resumes this task before any other.
 
 ## Phase 7 — Draft pull request
 
@@ -48,11 +54,11 @@ in the report.
 
 Re-read the ledger and build this run's pull request text from the Phase 6 report: what was
 built, with links to the task and feature documents; acceptance criteria and their evidence;
-how the review loop ended; open issues; pending decisions; observations. Name the feature and
-task ids in plain text, not only inside links, so a later run's search for them finds this
-pull request. If the branch holds commits before `BASE` that are not on the base branch as
-the remote has it (`git log <remote>/<base-branch>..<BASE>`), list them as not covered by
-this run's review.
+the decisions the plan's approval settled and the departures from it; how the review loop
+ended; open issues; pending decisions; observations. Name the feature and task ids in plain
+text, not only inside links, so a later run's search for them finds this pull request. If the
+branch holds commits before `BASE` that are not on the base branch as the remote has it
+(`git log <remote>/<base-branch>..<BASE>`), list them as not covered by this run's review.
 
 Nothing is pushed until the user has seen what will go out and confirmed it — a pull request
 is outward-facing. When you ask, in cases 2 and 3 below:
@@ -79,13 +85,13 @@ Take the first case that applies:
    nothing was pushed: no pull request was created or updated. Leave the branch ready.
 2. **The branch already has an open pull request**
    (`gh pr view --json url,state,isDraft,body,headRefName,isCrossRepository`; a merged or
-   closed one does not count) → show the commits to push and the section you will append to
-   its body. On confirmation:
+   closed one does not count) → show the commits to push and the section you will append to its
+   body. On confirmation:
    - push to the pull request's own head branch:
-     `git push <remote> HEAD:refs/heads/<headRefName>`, where `<remote>` is the one that
-     holds that branch — for a pull request from a fork, the fork, never the base
-     repository. Not a bare `git push`, which can target another branch, and not `-u`: the
-     branch's upstream stays as it is;
+     `git push <remote> HEAD:refs/heads/<headRefName>`, where `<remote>` is the one that holds
+     that branch — for a pull request from a fork, the fork, never the base repository. Not a
+     bare `git push`, which can target another branch, and not `-u`: the branch's upstream
+     stays as it is;
    - if the push is refused, leave the body alone and say why;
    - otherwise update the body (`gh pr edit <url> --body-file -` with the existing body
      plus the new section); if that fails, say the commits are on the pull request and its
@@ -108,9 +114,10 @@ Take the first case that applies:
 
 This comes after Phase 7 whichever of its cases applied, and instead of Phase 7 when it was
 skipped: the run is not over until the ledger is dealt with. Delete the ledger file — unless
-the unit is a task left `in-progress`, in which case keep it for the run that resumes it.
+the unit is a task left `in-progress`, in which case keep it for the run that resumes it, with
+its plan marked `spent`.
 
 Then end the run with the pull request URL, or with the reason none was opened or updated.
 When nothing was pushed for any reason but the user declining, repeat the Phase 6 report in
-that last message, above the reason: a non-interactive run prints only its last message, and
-the report would otherwise be lost with the ledger.
+that last message, above the reason: a non-interactive run may print only its last message,
+and the report would otherwise be lost with the ledger.
